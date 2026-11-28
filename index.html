@@ -1,769 +1,111 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en-IN">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vynka</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,450;9..144,560;9..144,650&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#FAF7F1; --surface:#FFFFFF; --surface-2:#F1EAE0; --text:#18161C; --muted:#5C5964;
-  --border:rgba(24,22,28,.13); --accent:#DE5230; --accent2:#146B62; --grad:linear-gradient(135deg,#FF7A45,#FFBE5C);
-  --on-accent:#FFFFFF; --radius:14px; --maxw:1160px;
-  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){ --bg:#0D0E12; --surface:#16171D; --surface-2:#1D1F28; --text:#F4F1E9; --muted:#9C99A5; --border:rgba(244,241,233,.14); --accent:#FF6B3B; --accent2:#2DBBA8; }
-}
-:root[data-theme="dark"]{ --bg:#0D0E12; --surface:#16171D; --surface-2:#1D1F28; --text:#F4F1E9; --muted:#9C99A5; --border:rgba(244,241,233,.14); --accent:#FF6B3B; --accent2:#2DBBA8; }
-*{box-sizing:border-box}
-html{scroll-behavior:smooth; scroll-padding-top:calc(74px + env(safe-area-inset-top,0px))}
-body{margin:0;background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background-color .3s ease,color .3s ease}
-h1,h2,h3,.logo{font-family:Fraunces,Georgia,serif;font-weight:560;letter-spacing:-.01em;margin:0}
-h1{font-size:clamp(2.1rem,4.6vw,3.4rem);line-height:1.08;font-weight:650}
-h2{font-size:clamp(1.6rem,3vw,2.3rem);line-height:1.15}
-h3{font-size:1.1rem;font-weight:650}
-p{margin:0}
-a{color:inherit}
-img,svg{max-width:100%}
-.container{max-width:var(--maxw);margin:0 auto;padding:0 24px}
-.section{padding-top:80px;padding-bottom:80px}
-.band{background:var(--surface);transition:background-color .3s ease}
-.head{max-width:600px;margin-bottom:40px}
-.head p{color:var(--muted);margin-top:12px;font-size:1.05rem}
-.muted{color:var(--muted)}
-.btn{font-family:inherit;display:inline-flex;align-items:center;justify-content:center;padding:13px 24px;border-radius:999px;font-size:.97rem;font-weight:600;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:transform .2s ease,opacity .2s ease,box-shadow .2s ease}
-.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px -12px rgba(0,0,0,.35)}
-.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.btn-primary{background:var(--grad);color:#1A1207;background-size:160% 160%;transition:transform .2s ease,background-position .5s ease}
-.btn-primary:hover{background-position:100% 0}
-.btn-ghost{background:transparent;border-color:var(--border);color:var(--text)}
-.btn-ghost:hover{border-color:var(--accent)}
-.btn-block{width:100%}
-.cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
-.pill{display:inline-block;padding:5px 13px;border-radius:999px;background:var(--surface-2);font-size:.8rem;color:var(--muted);border:1px solid var(--border)}
-/* icons */
-.icon-badge{width:42px;height:42px;border-radius:11px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;margin-bottom:14px;position:relative}
-.usecard .icon-badge{background:var(--surface)}
-.icon-badge svg{width:22px;height:22px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.icon-badge::before{content:"";position:absolute;inset:-6px;border-radius:16px;border:1.5px solid var(--accent);opacity:0;animation:ping 2.8s ease-out infinite}
-@keyframes ping{0%{opacity:.45;transform:scale(.85)}80%,100%{opacity:0;transform:scale(1.3)}}
-.stars{color:var(--accent);letter-spacing:2px;font-size:.8rem;margin-bottom:10px}
-.mini-wave{display:flex;gap:3px;align-items:flex-end;height:20px;margin-top:12px}
-.mini-wave span{flex:1;background:var(--grad);border-radius:2px;animation:wave 1.1s ease-in-out infinite}
-.mini-wave span:nth-child(even){animation-duration:.75s}
-.mini-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent2);margin-right:7px;animation:pulse 1.6s infinite}
-/* scroll reveal */
-.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
-.reveal.in{opacity:1;transform:translateY(0)}
-.stagger>*:nth-child(1){transition-delay:.02s}
-.stagger>*:nth-child(2){transition-delay:.08s}
-.stagger>*:nth-child(3){transition-delay:.14s}
-.stagger>*:nth-child(4){transition-delay:.2s}
-.stagger>*:nth-child(5){transition-delay:.26s}
-.stagger>*:nth-child(6){transition-delay:.32s}
-.stagger>*:nth-child(7){transition-delay:.38s}
-/* progress + back to top */
-.progress{position:fixed;top:env(safe-area-inset-top,0px);left:0;height:3px;width:0%;background:var(--grad);z-index:60}
-.back-top{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom,0px));right:22px;width:44px;height:44px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px -10px rgba(0,0,0,.35);opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .3s ease,transform .3s ease;z-index:40;text-decoration:none;color:var(--text);font-size:1.1rem}
-.back-top.show{opacity:1;pointer-events:auto;transform:translateY(0)}
-.back-top:hover{border-color:var(--accent);transform:translateY(-3px)}
-/* nav */
-header{position:sticky;top:0;z-index:50;background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding-top:env(safe-area-inset-top,0px)}
-nav{max-width:var(--maxw);margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.logo{font-size:1.35rem}
-.logo span{color:var(--accent)}
-.navlinks{display:flex;gap:26px;list-style:none;margin:0;padding:0}
-.navlinks a{text-decoration:none;font-size:.94rem;color:var(--muted);transition:color .2s ease}
-.navlinks a:hover{color:var(--text)}
-.navright{display:flex;align-items:center;gap:14px}
-.theme-toggle{background:none;border:1px solid var(--border);border-radius:999px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text);flex-shrink:0;transition:border-color .2s ease}
-.theme-toggle:hover{border-color:var(--accent)}
-.theme-toggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.theme-toggle .icon-moon{display:none}
-[data-theme="dark"] .theme-toggle .icon-sun{display:none}
-[data-theme="dark"] .theme-toggle .icon-moon{display:block}
-.burger{display:none;background:none;border:none;color:var(--text);font-size:1.5rem;cursor:pointer;padding:4px}
-@media (max-width:900px){
-  .navlinks{position:fixed;top:calc(66px + env(safe-area-inset-top,0px));left:0;right:0;background:var(--bg);border-bottom:1px solid var(--border);flex-direction:column;padding:20px 24px;gap:18px;display:none}
-  .navlinks.open{display:flex}
-  .burger{display:block}
-  .navright .btn-ghost{display:none}
-}
-/* hero */
-.hero{padding-top:64px;padding-bottom:40px;position:relative;overflow:hidden}
-.hero-inner{position:relative}
-.hero-inner::before{content:"";position:absolute;top:-224px;right:-160px;width:520px;height:520px;border-radius:50%;background:var(--grad);opacity:.18;filter:blur(70px);pointer-events:none;animation:drift 10s ease-in-out infinite alternate}
-.hero-inner::after{content:"";position:absolute;bottom:-170px;left:-130px;width:380px;height:380px;border-radius:50%;background:var(--accent2);opacity:.14;filter:blur(75px);pointer-events:none;animation:drift 13s ease-in-out infinite alternate-reverse}
-@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(-50px,35px) scale(1.18)}}
-@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
-@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;position:relative;z-index:1}
-.hero h1{animation:fadeUp .7s ease both}
-.hero p.lead{color:var(--muted);font-size:1.13rem;margin-top:18px;max-width:46ch;animation:fadeUp .7s ease .1s both}
-.hero .cta-row{animation:fadeUp .7s ease .2s both}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:56px;padding-top:32px;border-top:1px solid var(--border);animation:fadeUp .7s ease .3s both}
-.stat b{display:block;font-family:Fraunces,serif;font-size:1.5rem;font-weight:650}
-.stat span{color:var(--muted);font-size:.85rem}
-/* call card */
-.call-wrap{position:relative;max-width:360px;margin-left:auto}
-.call-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px;box-shadow:0 30px 60px -30px rgba(0,0,0,.25);animation:fadeUp .8s ease .18s both}
-.float-badge{position:absolute;top:-14px;right:26px;z-index:2;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px 13px;font-size:.76rem;font-weight:600;box-shadow:0 14px 26px -14px rgba(0,0,0,.35);animation:fadeUp .6s ease 1s both, floatY 3.2s ease-in-out 1.7s infinite}
-.burst{position:absolute;inset:0;pointer-events:none}
-.burst i{position:absolute;width:5px;height:5px;border-radius:50%;top:50%;left:50%;opacity:0;animation:burst 1s ease-out 1.7s forwards}
-.burst i:nth-child(1){--tx:-22px;--ty:-14px;background:var(--accent)}
-.burst i:nth-child(2){--tx:0px;--ty:-24px;background:var(--accent2)}
-.burst i:nth-child(3){--tx:22px;--ty:-14px;background:var(--accent)}
-.burst i:nth-child(4){--tx:-18px;--ty:14px;background:var(--accent2)}
-.burst i:nth-child(5){--tx:0px;--ty:22px;background:var(--accent)}
-.burst i:nth-child(6){--tx:18px;--ty:14px;background:var(--accent2)}
-@keyframes burst{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) scale(.3)}}
-.call-top{display:flex;align-items:center;gap:12px}
-.avatar{width:42px;height:42px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#1A1207;font-weight:700}
-.call-name{font-weight:600;font-size:.95rem}
-.call-status{font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:6px}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--accent2);display:inline-block;animation:pulse 1.6s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-.waveform{display:flex;align-items:flex-end;gap:4px;height:44px;margin:20px 0}
-.waveform span{flex:1;background:var(--grad);border-radius:3px;animation:wave 1.2s ease-in-out infinite}
-.waveform span:nth-child(odd){animation-duration:.9s}
-.waveform span:nth-child(3n){animation-duration:1.4s}
-@keyframes wave{0%,100%{height:20%}50%{height:100%}}
-.transcript{display:flex;flex-direction:column;gap:8px}
-.msg{padding:9px 13px;border-radius:12px;font-size:.83rem;max-width:88%;line-height:1.4;opacity:0}
-.msg.caller{background:var(--surface-2);align-self:flex-start;border-bottom-left-radius:3px;animation:fadeIn .5s ease .9s forwards}
-.msg.agent{background:var(--grad);color:#1A1207;align-self:flex-end;border-bottom-right-radius:3px;animation:fadeIn .5s ease 3.3s forwards}
-.typing-dots{display:flex;gap:4px;align-items:center;align-self:flex-start;background:var(--surface-2);border-radius:12px;border-bottom-left-radius:3px;overflow:hidden;opacity:0;animation:typeCycle 2.2s ease 1.4s forwards}
-.typing-dots span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:bounce 1s infinite}
-.typing-dots span:nth-child(2){animation-delay:.15s}
-.typing-dots span:nth-child(3){animation-delay:.3s}
-@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
-@keyframes typeCycle{0%{opacity:0;padding:0;max-height:0}14%{opacity:1;padding:9px 13px;max-height:30px}75%{opacity:1;padding:9px 13px;max-height:30px}100%{opacity:0;padding:0;max-height:0}}
-.call-tag{margin-top:16px;font-size:.75rem;color:var(--muted);text-align:right}
-/* marquees */
-.trust{padding-top:34px;padding-bottom:34px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
-.trust-row{display:flex;flex-wrap:wrap;gap:24px;align-items:center}
-.trust-row>span{font-size:.85rem;color:var(--muted);white-space:nowrap}
-.marquee{overflow:hidden;flex:1;min-width:120px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
-.marquee-track{display:flex;gap:44px;width:max-content;animation:scroll 20s linear infinite}
-.marquee-track.slow{animation-duration:28s}
-.marquee:hover .marquee-track{animation-play-state:paused}
-.marquee-track b{font-weight:600;font-size:.95rem;white-space:nowrap}
-@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.integrations-head{text-align:center;margin-bottom:20px}
-.integrations-head h2{font-size:1.3rem}
-/* bento features */
-.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
-.tile:hover{transform:translateY(-5px);border-color:var(--accent);box-shadow:0 20px 34px -24px rgba(0,0,0,.3)}
-.tile:hover .icon-badge svg{animation:wiggle .4s ease}
-@keyframes wiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(-8deg)}60%{transform:rotate(8deg)}}
-.tile.big{grid-column:span 2;grid-row:span 1}
-.tile h3{margin-bottom:6px}
-.tile p{color:var(--muted);font-size:.92rem}
-/* steps */
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;counter-reset:step}
-.step{counter-increment:step}
-.step .num{font-family:Fraunces,serif;font-size:1.3rem;color:var(--accent);margin-bottom:10px;position:relative;display:inline-block}
-.step .num::before{content:counter(step,decimal-leading-zero)}
-.step .num::after{content:"";position:absolute;left:0;bottom:-6px;height:2px;width:0;background:var(--grad);transition:width .6s ease .25s}
-.step.in .num::after{width:26px}
-.step p{color:var(--muted);font-size:.9rem;margin-top:6px}
-/* use cases */
-.grid-5{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.usecard{background:var(--surface-2);border-radius:var(--radius);padding:22px;transition:transform .25s ease,box-shadow .25s ease}
-.usecard:hover{transform:translateY(-5px);box-shadow:0 20px 34px -24px rgba(0,0,0,.25)}
-.usecard p{color:var(--muted);font-size:.88rem;margin-top:6px}
-/* table */
-.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius)}
-table{width:100%;border-collapse:collapse;min-width:600px}
-th,td{text-align:left;padding:14px 18px;font-size:.9rem;border-bottom:1px solid var(--border)}
-th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em}
-tr:last-child td{border-bottom:none}
-td.brand{font-weight:600;display:flex;align-items:center;gap:9px}
-td.brand svg{width:15px;height:15px;flex-shrink:0;stroke:var(--muted);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-tr.hi td{color:var(--text)}
-tr.hi{background:var(--surface)}
-.band tr.hi{background:var(--bg)}
-tr:hover td{background:var(--surface-2)}
-th.vcol{background:var(--surface-2);color:var(--accent)}
-td.vcol{background:var(--surface-2);font-weight:500}
-/* pricing */
-.calc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px;margin-bottom:24px}
-.calc-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:.92rem}
-.calc-row label{color:var(--muted)}
-.calc-value{font-family:Fraunces,serif;font-weight:650;font-size:1.2rem}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:999px;background:var(--surface-2);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--grad);cursor:pointer;box-shadow:0 4px 10px -2px rgba(0,0,0,.4);transition:transform .15s ease}
-input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
-input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--accent);border:none;cursor:pointer}
-.calc-note{font-size:.78rem;color:var(--muted);margin-top:10px}
-.calc-out{display:flex;gap:36px;margin-top:20px;padding-top:18px;border-top:1px solid var(--border)}
-.calc-out span{display:block;color:var(--muted);font-size:.82rem}
-.calc-out b{font-family:Fraunces,serif;font-size:1.4rem;font-weight:650}
-.pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
-.plan{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:28px;display:flex;flex-direction:column;transition:transform .25s ease,box-shadow .25s ease}
-.plan:hover{transform:translateY(-5px);box-shadow:0 20px 34px -24px rgba(0,0,0,.3)}
-.plan.featured{border:2px solid var(--accent);background:var(--surface-2);position:relative;overflow:hidden}
-.plan .pill{align-self:flex-start;margin-bottom:14px}
-.price{font-family:Fraunces,serif;font-size:1.9rem;font-weight:650;margin:6px 0}
-.price span{font-family:'IBM Plex Sans',sans-serif;font-size:.85rem;color:var(--muted);font-weight:400}
-.plan ul{list-style:none;margin:20px 0;padding:0;display:flex;flex-direction:column;gap:10px;flex:1}
-.plan li{font-size:.88rem;color:var(--muted);padding-left:22px;position:relative}
-.plan li::before{content:"";position:absolute;left:0;top:6px;width:12px;height:7px;border-left:2px solid var(--accent2);border-bottom:2px solid var(--accent2);transform:rotate(-45deg)}
-.pricenote{text-align:center;color:var(--muted);font-size:.85rem;margin-top:24px}
-/* testimonials */
-.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.quote{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;transition:transform .25s ease,box-shadow .25s ease}
-.band .quote{background:var(--bg)}
-.quote:hover{transform:translateY(-5px);box-shadow:0 20px 34px -24px rgba(0,0,0,.25)}
-.quote p{font-size:.95rem;line-height:1.55}
-.quote .who{margin-top:16px;font-size:.85rem;color:var(--muted)}
-/* faq */
-.faq{max-width:760px;margin:0 auto}
-details{border-bottom:1px solid var(--border);padding:18px 0}
-summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font-size:1.3rem;color:var(--accent);font-weight:400;transition:transform .25s ease}
-details[open] summary::after{content:"+";transform:rotate(135deg)}
-details p{color:var(--muted);margin-top:12px;font-size:.93rem;max-width:65ch}
-/* final cta */
-.final{background:var(--surface-2);border-radius:24px;padding:64px 40px;text-align:center;margin:0 24px;position:relative;z-index:0;overflow:hidden}
-.final::before{content:"";position:absolute;left:50%;top:50%;width:340px;height:340px;background:var(--grad);opacity:.16;filter:blur(60px);border-radius:50%;transform:translate(-50%,-50%);z-index:-1;animation:pulseGlow 3.5s ease-in-out infinite}
-@keyframes pulseGlow{0%,100%{opacity:.12;transform:translate(-50%,-50%) scale(1)}50%{opacity:.24;transform:translate(-50%,-50%) scale(1.15)}}
-.final h2{max-width:20ch;margin:0 auto}
-.final .cta-row{justify-content:center}
-footer{padding:56px 0 40px;border-top:1px solid var(--border);margin-top:40px}
-.fgrid{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:24px}
-.fgrid h4{font-size:.82rem;color:var(--muted);margin-bottom:14px;font-weight:600}
-.fgrid ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.fgrid a{text-decoration:none;color:var(--text);font-size:.9rem;transition:color .2s ease}
-.fgrid a:hover{color:var(--accent)}
-.fbottom{margin-top:44px;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--muted);font-size:.85rem}
-/* modal */
-.modal-overlay{position:fixed;inset:0;background:rgba(10,9,12,.55);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:200;padding:20px}
-.modal-overlay.open{display:flex}
-.modal{background:var(--surface);border-radius:20px;padding:32px;max-width:420px;width:100%;max-height:88vh;overflow-y:auto;position:relative;box-shadow:0 40px 80px -20px rgba(0,0,0,.45);display:none;animation:modalIn .3s ease both}
-.modal.active{display:block}
-@keyframes modalIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-.modal-close{position:absolute;top:14px;right:14px;background:none;border:none;font-size:1.5rem;line-height:1;color:var(--muted);cursor:pointer;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .2s ease}
-.modal-close:hover{background:var(--surface-2)}
-.modal h3{font-size:1.3rem;margin-bottom:6px}
-.modal .muted{font-size:.88rem;margin-bottom:22px}
-.modal form{display:flex;flex-direction:column;gap:14px}
-.modal label{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--muted);font-weight:500}
-.modal input{font-family:inherit;font-size:.95rem;padding:11px 13px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
-.modal input:focus{outline:2px solid var(--accent);outline-offset:1px}
-.modal .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.modal form .btn{margin-top:6px}
-.modal-success{display:none;text-align:center;padding:10px 0}
-.modal.submitted .modal-body{display:none}
-.modal.submitted .modal-success{display:block}
-.success-check{width:56px;height:56px;border-radius:50%;background:var(--accent2);color:#fff;font-size:1.6rem;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both}
-@keyframes popIn{from{transform:scale(0)}to{transform:scale(1)}}
-.modal-success p{font-size:1rem;margin-bottom:22px}
-@media (max-width:900px){
-  .hero-grid{grid-template-columns:1fr}
-  .call-wrap{margin:0 auto}
-  .stats{grid-template-columns:repeat(2,1fr)}
-  .bento{grid-template-columns:1fr}
-  .tile.big{grid-column:span 1}
-  .steps{grid-template-columns:repeat(2,1fr)}
-  .grid-5,.grid-3,.pricing{grid-template-columns:1fr}
-  .fgrid{grid-template-columns:repeat(2,1fr)}
-  .final{margin:0 12px;padding:48px 24px}
-  .calc-out{gap:20px}
-  .back-top{width:40px;height:40px;bottom:calc(16px + env(safe-area-inset-bottom,0px));right:16px}
-  .modal .row2{grid-template-columns:1fr}
-}
-@media (prefers-reduced-motion:reduce){
-  *{transition-duration:.001ms!important;scroll-behavior:auto!important}
-  .dot,.waveform span,.marquee-track,.hero-inner::before,.hero-inner::after,.float-badge,.tile:hover .icon-badge svg,.icon-badge::before,.mini-wave span,.mini-dot,.final::before,.burst i{animation:none!important}
-  .hero h1,.hero p.lead,.hero .cta-row,.stats,.call-card,.msg,.typing-dots{animation:none!important;opacity:1!important}
-  .typing-dots,.burst{display:none!important}
-  .float-badge{opacity:1!important;transform:none!important}
-  .icon-badge::before{opacity:0!important}
-  .reveal{opacity:1!important;transform:none!important}
-  .modal,.modal-success,.success-check{animation:none!important}
-}
-</style>
+<title>AI Calling Agent India | Inbound &amp; Outbound Calls - Vynka</title>
+<meta name="description" content="Automate inbound and outbound calls with Vynka AI. Qualify leads, book appointments and manage follow-ups with AI calling agents built for Indian businesses.">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<link rel="canonical" href="https://vynka.in/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vynka">
+<meta property="og:locale" content="en_IN">
+<meta property="og:title" content="Vynka AI | AI Calling Agents for Indian Businesses">
+<meta property="og:description" content="Natural AI phone conversations for inbound support, outbound lead follow-ups, qualification and appointment scheduling.">
+<meta property="og:url" content="https://vynka.in/">
+<meta property="og:image" content="https://vynka.in/assets/og/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI Calling Agents for Sales, Support and Follow-Ups in India">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vynka AI | AI Calling Agents for Indian Businesses">
+<meta name="twitter:description" content="Natural AI phone conversations for inbound support, outbound lead follow-ups, qualification and appointment scheduling.">
+<meta name="twitter:image" content="https://vynka.in/assets/og/home.jpg">
+<meta name="theme-color" content="#00182A">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=20261127">
+<script>document.documentElement.classList.add('js');var t=null;try{t=localStorage.getItem('vynka-theme')}catch(e){}if(!t){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}document.documentElement.setAttribute('data-theme',t);window.VYNKA={"endpoint":"https://script.google.com/macros/s/AKfycbx0bkw_CHpXkLffOSdnRP150kn_k3EmbOcmDwOC_gWX8rYgR9dSlXoCNgOHJScerRaNeQ/exec","ga":"","pageType":"home","contentGroup":"home","pricingVersion":"2026-11"};</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://vynka.in/#organization","name":"Vynka","url":"https://vynka.in/","logo":{"@type":"ImageObject","url":"https://vynka.in/assets/img/icon-512.png"},"description":"Vynka builds AI voice-calling software for business inbound and outbound call workflows.","contactPoint":[{"@type":"ContactPoint","telephone":"+919180573548","contactType":"customer service","areaServed":"IN"}]},{"@type":"WebSite","@id":"https://vynka.in/#website","url":"https://vynka.in/","name":"Vynka","inLanguage":"en-IN","publisher":{"@id":"https://vynka.in/#organization"}},{"@type":"SoftwareApplication","@id":"https://vynka.in/#software","name":"Vynka AI","url":"https://vynka.in/","applicationCategory":"BusinessApplication","description":"AI calling software for business phone conversations, lead qualification and appointment workflows.","publisher":{"@id":"https://vynka.in/#organization"}},{"@type":"AudioObject","@id":"https://vynka.in/#call-recording","name":"Outbound real estate call","description":"A recorded phone call handled by a Vynka AI calling agent.","contentUrl":"https://vynka.in/assets/audio/call-3ebfc497.mp3","encodingFormat":"audio/mpeg","duration":"PT1M44S","uploadDate":"2026-11-26","inLanguage":"en-IN"},{"@type":"WebPage","@id":"https://vynka.in/#webpage","url":"https://vynka.in/","name":"AI Calling Agent India | Inbound & Outbound Calls - Vynka","description":"Automate inbound and outbound calls with Vynka AI. Qualify leads, book appointments and manage follow-ups with AI calling agents built for Indian businesses.","inLanguage":"en-IN","isPartOf":{"@id":"https://vynka.in/#website"},"dateModified":"2026-11-26","associatedMedia":{"@id":"https://vynka.in/#call-recording"}},{"@type":"FAQPage","@id":"https://vynka.in/#faq","mainEntity":[{"@type":"Question","name":"What is an AI calling agent?","acceptedAnswer":{"@type":"Answer","text":"An AI calling agent is software that conducts phone conversations using speech recognition, language understanding and voice generation. Depending on its integrations and configuration, it can answer incoming questions, call permitted leads, capture requirements, schedule appointments and transfer complex conversations to a human representative. Results depend on call quality, available data and workflow design."}},{"@type":"Question","name":"Can Vynka make outbound calls as well as answer inbound calls?","acceptedAnswer":{"@type":"Answer","text":"Yes. A Vynka workflow can be set up for inbound calls, outbound calls or both. Outbound calling is meant for people you are permitted to contact, such as leads who have opted in, and you remain responsible for consent and for following the telecom rules that apply to your calls. See outbound AI calling and inbound AI calling for details."}},{"@type":"Question","name":"Which languages can Vynka speak?","acceptedAnswer":{"@type":"Answer","text":"Language support is confirmed for each deployment. Tell us which languages your callers use, including any mix such as Hindi and English, and we will confirm what is supported and show it on your own use case before you commit. See what to evaluate when choosing an AI calling agent in India."}},{"@type":"Question","name":"Can a call be handed to a person?","acceptedAnswer":{"@type":"Answer","text":"Yes, when you configure a handoff. You decide when a conversation should move to your team, for example when the caller asks for a person or the question is outside what the agent is set up to handle. How the transfer works depends on your telephony setup and on who is available to take the call."}},{"@type":"Question","name":"How is Vynka priced?","acceptedAnswer":{"@type":"Answer","text":"Published rates are ₹10 per connected call for 0 to 5,000 calls a month and ₹9 per connected call for 5,001 to 10,000 calls a month. Above 10,000 calls a month, pricing is custom. Billing terms, including how the bands apply to your volume, taxes and any other charges, are confirmed in your quote. See pricing for details."}},{"@type":"Question","name":"Is Vynka SOC 2, HIPAA, GDPR or DPDP compliant?","acceptedAnswer":{"@type":"Answer","text":"Not yet. SOC 2, HIPAA-readiness, GDPR and DPDP Act compliance work is in progress, and Vynka does not claim certification or compliance with these frameworks today. See Security for what we can share and how to request documentation."}}]}]}</script>
 </head>
 <body>
-<div class="progress" id="progress"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div id="page">
+<header class="site-header ink" id="site-header"><nav class="nav" aria-label="Primary"><a class="logo" href="/" aria-label="Vynka home"><img class="mark" src="/assets/img/vynka-mark.webp" width="40" height="44" alt="" decoding="async"><span>Vynka</span></a><ul class="nav-list" id="nav-list"><li class="nav-item"><button type="button" class="nav-btn" aria-expanded="false" aria-controls="sub-1">Product</button><ul class="nav-sub" id="sub-1"><li><a href="/ai-calling-agent-india/">AI Calling Agent in India</a></li><li><a href="/#how-it-works">How it works</a></li><li><a href="/integrations/">Integrations</a></li><li><a href="/security/">Security</a></li></ul></li><li class="nav-item"><button type="button" class="nav-btn" aria-expanded="false" aria-controls="sub-2">Solutions</button><ul class="nav-sub" id="sub-2"><li><a href="/solutions/outbound-ai-calling/">Outbound AI Calling</a></li><li><a href="/solutions/inbound-ai-calling/">Inbound AI Calling</a></li><li><a href="/solutions/lead-qualification/">Lead Qualification</a></li></ul></li><li class="nav-item"><button type="button" class="nav-btn" aria-expanded="false" aria-controls="sub-3">Industries</button><ul class="nav-sub" id="sub-3"><li><a href="/industries/real-estate/">Real Estate</a></li></ul></li><li class="nav-item"><a class="nav-link" href="/pricing/">Pricing</a></li><li class="nav-item"><button type="button" class="nav-btn" aria-expanded="false" aria-controls="sub-4">Company</button><ul class="nav-sub" id="sub-4"><li><a href="/about/">About</a></li><li><a href="/contact/">Contact</a></li></ul></li><li class="nav-item nav-contact"><span class="nav-contact-title">Talk to us</span><a class="btn btn-primary" href="tel:+919180573548" data-loc="menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Call +91 91805 73548</span></a><a class="btn btn-ghost" href="https://wa.me/919180573548?text=Hi%20Vynka%2C%20I%20would%20like%20to%20know%20more%20about%20AI%20calling%20for%20my%20business." target="_blank" rel="noopener" data-loc="menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4z"/></svg><span>WhatsApp us</span><span class="sr-only"> (opens in a new tab)</span></a></li></ul><div class="nav-right"><button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle colour theme"><span class="icon-sun"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v3M12 18.5v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span><span class="icon-moon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></span></button><a class="btn btn-primary btn-sm" href="/contact/?topic=demo" data-open="demo" data-cta="Book Demo" data-loc="header">Book Demo</a><button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="nav-list" aria-label="Open menu"><span class="icon-open"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="icon-close"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button></div></nav></header>
+<main id="main" tabindex="-1">
 
-<header>
-<nav>
-  <a href="#top" class="logo">Vynka<span>.</span></a>
-  <ul class="navlinks" id="navlinks">
-    <li><a href="#product">Product</a></li>
-    <li><a href="#solutions">Solutions</a></li>
-    <li><a href="#how-it-works">How it works</a></li>
-    <li><a href="#pricing">Pricing</a></li>
-    <li><a href="#faq">FAQ</a></li>
-  </ul>
-  <div class="navright">
-    <button class="theme-toggle" id="themeToggle" aria-label="Toggle color theme">
-      <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v3M12 18.5v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
-      <svg class="icon-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
-    </button>
-    <button type="button" class="btn btn-ghost" data-open="demoModal">Book a demo</button>
-    <button class="burger" id="burger" aria-label="Toggle menu">☰</button>
-  </div>
-</nav>
-</header>
-
-<main id="top">
-
-<section class="hero">
-<div class="container hero-inner">
-  <div class="hero-grid">
-    <div>
-      <h1>Answer every call like your best person picked up</h1>
-      <p class="lead">Vynka handles sales calls, support, scheduling and follow-ups with real, responsive conversation in 40+ languages, live on your lines in days</p>
-      <div class="cta-row">
-        <button type="button" class="btn btn-primary" data-open="startModal">Start free</button>
-        <button type="button" class="btn btn-ghost" data-open="demoModal">Book a live demo</button>
-      </div>
-      <div class="stats">
-        <div class="stat"><b id="statResponse">0ms</b><span>Average response time</span></div>
-        <div class="stat"><b id="statLang">0+</b><span>Languages, 10 Indian</span></div>
-        <div class="stat"><b>99.95%</b><span>Platform uptime</span></div>
-        <div class="stat"><b>Unlimited</b><span>Concurrent calls</span></div>
-      </div>
+<section class="hero stage" id="top">
+  <canvas class="wall" data-wall="hero" aria-hidden="true"></canvas>
+  <div class="container"><div class="hero-grid">
+    <div class="hero-copy">
+      <h1 class="h1-anim"><span class="wd" style="--i:0"><span>AI</span></span> <span class="wd" style="--i:1"><span>Calling</span></span> <span class="wd" style="--i:2"><span>Agents</span></span> <span class="wd" style="--i:3"><span>for</span></span> <span class="wd" style="--i:4"><span>Sales,</span></span> <span class="wd" style="--i:5"><span>Support</span></span> <span class="wd" style="--i:6"><span>and</span></span> <span class="wd" style="--i:7"><span>Follow-Ups</span></span> <span class="wd" style="--i:8"><span>in</span></span> <span class="wd" style="--i:9"><span>India</span></span></h1>
+      <p class="lead">Vynka automates inbound and outbound phone calls with natural AI conversations. Qualify leads, answer customer questions, book appointments, manage follow-ups and keep your team informed.</p>
+      <div class="cta-row"><a class="btn btn-primary" href="/contact/?topic=demo" data-open="demo" data-cta="Book a Live Demo" data-loc="hero">Book a Live Demo</a><a class="btn btn-ghost" href="#how-it-works" data-cta="See How It Works" data-loc="hero">See How It Works</a><a class="hear" href="#hear-a-call" data-hear data-loc="hero"><span class="hear-btn" aria-hidden="true"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.2 5.3v13.4a1 1 0 0 0 1.5.9l10.5-6.7a1 1 0 0 0 0-1.7L9.7 4.4a1 1 0 0 0-1.5.9z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="4.8" width="4.2" height="14.4" rx="1.2"/><rect x="13.8" y="4.8" width="4.2" height="14.4" rx="1.2"/></svg></span><span class="hear-txt"><span class="hear-title">Hear an AI call</span><span class="hear-sub">1:44 recording</span></span></a></div>
+      <p class="hero-note">Built for business calling workflows in India.</p>
     </div>
-    <div class="call-wrap">
-      <div class="float-badge">✓ Appointment booked
-        <span class="burst"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-      </div>
-      <div class="call-card">
-        <div class="call-top">
-          <div class="avatar">P</div>
-          <div>
-            <div class="call-name">Priya · Inbound</div>
-            <div class="call-status"><span class="dot"></span> <span id="callState">Live</span> · <span id="timer">0:12</span></div>
-          </div>
-        </div>
-        <div class="waveform">
-          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-        </div>
-        <div class="transcript">
-          <p class="msg caller">Hi, I wanted to check if my order shipped yet</p>
-          <div class="typing-dots"><span></span><span></span><span></span></div>
-          <p class="msg agent">It shipped this morning, arriving Thursday. Want the tracking link by SMS?</p>
-        </div>
-        <div class="call-tag">Vynka Agent · Order Support</div>
-      </div>
-    </div>
-  </div>
-</div>
+    <div class="hero-side"><div class="mind" aria-hidden="true"><canvas class="mind-cv"></canvas><span class="mind-phase"></span></div><div class="console" data-console data-who="idle" role="group" aria-label="Illustrative example of an AI follow-up call"><div class="c-head"><img class="c-mark" src="/assets/img/vynka-mark.webp" width="40" height="44" alt="" decoding="async"><div class="c-title"><strong>Vynka AI assistant</strong><span>Outbound follow-up</span></div><div class="c-state"><span class="dot" aria-hidden="true"></span><span class="c-status">Example call</span><span class="c-time" aria-hidden="true">00:16</span></div></div><div class="tr"><div class="tr-in"><p class="line agent" data-dur="3500"><span class="who">Agent</span><span class="say"><span class="w">Hi,</span> <span class="w">this</span> <span class="w">is</span> <span class="w">the</span> <span class="w">Vynka</span> <span class="w">AI</span> <span class="w">assistant</span> <span class="w">calling</span> <span class="w">about</span> <span class="w">your</span> <span class="w">property</span> <span class="w">enquiry.</span> <span class="w">Is</span> <span class="w">now</span> <span class="w">a</span> <span class="w">good</span> <span class="w">time?</span></span></p><p class="line caller" data-dur="1100"><span class="who">Caller</span><span class="say"><span class="w">Yes,</span> <span class="w">go</span> <span class="w">ahead</span></span></p><p class="line agent" data-dur="1900"><span class="who">Agent</span><span class="say"><span class="w">Which</span> <span class="w">area</span> <span class="w">and</span> <span class="w">budget</span> <span class="w">are</span> <span class="w">you</span> <span class="w">looking</span> <span class="w">at?</span></span></p><p class="line caller" data-dur="2400"><span class="who">Caller</span><span class="say"><span class="w">A</span> <span class="w">2</span> <span class="w">BHK</span> <span class="w">in</span> <span class="w">Whitefield,</span> <span class="w">around</span> <span class="w">1.2</span> <span class="w">crore</span></span></p><p class="line agent" data-dur="2000"><span class="who">Agent</span><span class="say"><span class="w">Would</span> <span class="w">Friday</span> <span class="w">at</span> <span class="w">3</span> <span class="w">PM</span> <span class="w">suit</span> <span class="w">for</span> <span class="w">a</span> <span class="w">callback?</span></span></p><p class="line caller" data-dur="1100"><span class="who">Caller</span><span class="say"><span class="w">Friday</span> <span class="w">works</span></span></p></div></div><div class="c-out"><span class="c-out-label">Captured during the call</span><div class="chips"><span class="tag" data-at="3" data-d="0">2 BHK, Whitefield</span><span class="tag" data-at="3" data-d="450">Budget: about ₹1.2 crore</span><span class="tag" data-at="3" data-d="950">Interest: Medium</span><span class="tag good" data-at="5" data-d="0">Callback requested</span><span class="tag" data-at="5" data-d="450">Friday, 3:00 PM IST</span><span class="tag" data-at="5" data-d="950">Next step: Sales team follow-up</span></div></div><div class="c-foot"><span class="illus-tag">Illustrative example</span><span>Example conversation, not a real customer</span></div></div></div>
+  </div></div>
 </section>
 
-<section class="trust">
-<div class="container">
-  <div class="trust-row">
-    <span>Built for teams in</span>
-    <div class="marquee">
-      <div class="marquee-track">
-        <b>D2C &amp; retail</b><b>BFSI &amp; lending</b><b>Healthcare</b><b>Real estate</b><b>Recruitment</b><b>Logistics</b>
-        <b>D2C &amp; retail</b><b>BFSI &amp; lending</b><b>Healthcare</b><b>Real estate</b><b>Recruitment</b><b>Logistics</b>
-      </div>
-    </div>
-  </div>
-</div>
+<section class="trust ink" aria-label="What Vynka handles">
+  <div class="container"><div class="trust-row"><span>What Vynka handles</span>
+    <div class="marquee"><div class="marquee-track"><b>Inbound calls</b><b>Outbound follow-ups</b><b>Lead qualification</b><b>Appointment scheduling</b><b>Human handoff</b><b>Call transcripts</b><b>CRM handoffs</b><b aria-hidden="true">Inbound calls</b><b aria-hidden="true">Outbound follow-ups</b><b aria-hidden="true">Lead qualification</b><b aria-hidden="true">Appointment scheduling</b><b aria-hidden="true">Human handoff</b><b aria-hidden="true">Call transcripts</b><b aria-hidden="true">CRM handoffs</b></div></div></div></div>
 </section>
+
+<section class="statement" id="why">
+  <div class="container"><p data-scrub>Every business call has a job to do. A Vynka agent follows the workflow your team defines, asks the questions you need answered, records what was said and hands the conversation to a person when that is the right next step.</p></div>
+</section>
+
+<section class="band ink pipe-band" id="inside-a-call">
+  <div class="section container">
+    <div class="head reveal center"><h2>What happens inside a call</h2><p>Every turn of the conversation runs through the same four stages.</p></div>
+    <div class="pipe-wrap reveal"><span class="pipe-rail" aria-hidden="true"></span><ol class="pipe"><li class="pst"><div class="pv-wrap" aria-hidden="true"><span class="pv pv-listen"><i style="--k:3"></i><i style="--k:6"></i><i style="--k:4"></i><i style="--k:8"></i><i style="--k:5"></i><i style="--k:7"></i><i style="--k:3"></i><i style="--k:6"></i><i style="--k:4"></i></span></div><h3>Listen</h3><p>Speech recognition turns the caller&#x27;s words into text.</p></li><li class="pst"><div class="pv-wrap" aria-hidden="true"><span class="pv pv-think"><svg viewBox="0 0 120 80" focusable="false"><g class="pe"><path d="M14 54L38 24M38 24L70 40M14 54L52 62M52 62L70 40M70 40L104 22M52 62L100 60M104 22L100 60"/></g><g class="pn"><circle cx="14" cy="54" r="4.5"/><circle cx="38" cy="24" r="4.5"/><circle cx="70" cy="40" r="5.5"/><circle cx="52" cy="62" r="4.5"/><circle cx="104" cy="22" r="4.5"/><circle cx="100" cy="60" r="4.5"/></g></svg></span></div><h3>Understand</h3><p>Language understanding works out what the caller wants and what your workflow needs next.</p></li><li class="pst"><div class="pv-wrap" aria-hidden="true"><span class="pv pv-speak"><span class="rg"></span><span class="rg"></span><span class="rg"></span><b></b></span></div><h3>Respond</h3><p>Voice generation speaks the next question or answer, following the script and rules your team set.</p></li><li class="pst"><div class="pv-wrap" aria-hidden="true"><span class="pv pv-rec"><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="tg"></span></span></div><h3>Record and hand off</h3><p>The outcome and transcript are captured, and a person steps in when your workflow says so.</p></li></ol></div>
+  </div>
+</section><section class="section container rec" id="hear-a-call"><div class="head reveal"><h2>Hear a recorded AI call</h2><p>Press play to hear a Vynka AI calling agent on a call. The transcript follows along as it speaks.</p></div><div class="rc ink reveal" data-rec data-id="3ebfc497" data-dur="103.68"><div class="rc-top"><img class="c-mark" src="/assets/img/vynka-mark.webp" width="40" height="44" alt="" decoding="async"><div class="c-title"><strong>Vynka AI assistant</strong><span>Outbound real estate call</span></div><span class="rc-label">Call recording</span></div><p class="rc-note">The AI qualifies the buyer and books a callback from a senior advisor. The transcript was generated automatically and may contain small errors.</p><div class="rc-player"><button class="rc-play" type="button" hidden aria-label="Play the recorded call"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.2 5.3v13.4a1 1 0 0 0 1.5.9l10.5-6.7a1 1 0 0 0 0-1.7L9.7 4.4a1 1 0 0 0-1.5.9z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="4.8" width="4.2" height="14.4" rx="1.2"/><rect x="13.8" y="4.8" width="4.2" height="14.4" rx="1.2"/></svg></button><div class="rc-mid"><div class="rc-wave" aria-hidden="true"><svg class="rc-bars" viewBox="0 0 720 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="a" d="M3.0 5.6v60.7M9.0 8.3v55.4M15.0 8.9v54.1M21.0 10.3v51.5M27.0 12.6v46.9M39.0 14.6v42.9M51.0 4.3v63.4M57.0 5.3v61.4M63.0 6.0v60.1M69.0 8.3v55.4M75.0 11.2v49.5M81.0 9.9v52.1M87.0 7.3v57.4M93.0 4.0v64.0M99.0 8.9v54.1M105.0 11.6v48.8M111.0 10.6v50.8M117.0 9.9v52.1M123.0 6.6v58.7M129.0 15.9v40.3M135.0 6.0v60.1M141.0 8.3v55.4M147.0 6.3v59.4M153.0 7.9v56.1M159.0 7.6v56.8M171.0 8.6v54.8M177.0 10.6v50.8M207.0 9.9v52.1M213.0 4.0v64.0M219.0 3.7v64.7M225.0 6.0v60.1M231.0 4.3v63.4M237.0 9.9v52.1M243.0 7.0v58.1M249.0 9.3v53.5M255.0 10.3v51.5M267.0 7.0v58.1M273.0 6.3v59.4M279.0 3.0v66.0M285.0 5.0v62.0M291.0 7.3v57.4M315.0 8.6v54.8M321.0 3.0v66.0M327.0 5.3v61.4M333.0 5.0v62.0M339.0 7.9v56.1M345.0 7.3v57.4M351.0 10.6v50.8M357.0 5.0v62.0M363.0 3.0v66.0M369.0 8.6v54.8M375.0 7.0v58.1M381.0 7.9v56.1M387.0 6.0v60.1M399.0 11.6v48.8M405.0 11.2v49.5M429.0 10.3v51.5M435.0 3.7v64.7M441.0 5.3v61.4M447.0 5.0v62.0M453.0 4.3v63.4M459.0 7.0v58.1M465.0 7.6v56.8M471.0 8.6v54.8M477.0 5.6v60.7M483.0 3.0v66.0M489.0 9.9v52.1M495.0 7.9v56.1M501.0 5.3v61.4M507.0 8.3v55.4M513.0 6.3v59.4M519.0 8.9v54.1M531.0 7.6v56.8M537.0 6.3v59.4M543.0 5.3v61.4M549.0 5.0v62.0M555.0 3.7v64.7M561.0 9.6v52.8M591.0 9.9v52.1M597.0 9.3v53.5M603.0 7.9v56.1M609.0 7.3v57.4M615.0 10.3v51.5M621.0 8.6v54.8M627.0 8.9v54.1M633.0 4.3v63.4M669.0 6.6v58.7M675.0 6.3v59.4M681.0 13.6v44.9M687.0 5.3v61.4M693.0 7.9v56.1M705.0 6.3v59.4M711.0 14.2v43.6"/><path class="c" d="M189.0 3.0v66.0M303.0 8.9v54.1M417.0 10.9v50.2M573.0 4.3v63.4M579.0 10.6v50.8M651.0 6.3v59.4M657.0 6.6v58.7"/><path class="n" d="M33.0 14.9v42.2M45.0 6.6v58.7M165.0 23.5v25.1M183.0 33.5v5.0M195.0 33.0v5.9M201.0 12.6v46.9M261.0 7.6v56.8M297.0 11.2v49.5M309.0 14.6v42.9M393.0 12.9v46.2M411.0 30.1v11.9M423.0 33.5v5.0M525.0 20.8v30.4M567.0 23.5v25.1M585.0 33.5v5.0M639.0 20.5v31.0M645.0 33.5v5.0M663.0 33.5v5.0M699.0 13.9v44.2M717.0 18.5v35.0"/></svg><svg class="rc-bars rc-done" viewBox="0 0 720 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="a" d="M3.0 5.6v60.7M9.0 8.3v55.4M15.0 8.9v54.1M21.0 10.3v51.5M27.0 12.6v46.9M39.0 14.6v42.9M51.0 4.3v63.4M57.0 5.3v61.4M63.0 6.0v60.1M69.0 8.3v55.4M75.0 11.2v49.5M81.0 9.9v52.1M87.0 7.3v57.4M93.0 4.0v64.0M99.0 8.9v54.1M105.0 11.6v48.8M111.0 10.6v50.8M117.0 9.9v52.1M123.0 6.6v58.7M129.0 15.9v40.3M135.0 6.0v60.1M141.0 8.3v55.4M147.0 6.3v59.4M153.0 7.9v56.1M159.0 7.6v56.8M171.0 8.6v54.8M177.0 10.6v50.8M207.0 9.9v52.1M213.0 4.0v64.0M219.0 3.7v64.7M225.0 6.0v60.1M231.0 4.3v63.4M237.0 9.9v52.1M243.0 7.0v58.1M249.0 9.3v53.5M255.0 10.3v51.5M267.0 7.0v58.1M273.0 6.3v59.4M279.0 3.0v66.0M285.0 5.0v62.0M291.0 7.3v57.4M315.0 8.6v54.8M321.0 3.0v66.0M327.0 5.3v61.4M333.0 5.0v62.0M339.0 7.9v56.1M345.0 7.3v57.4M351.0 10.6v50.8M357.0 5.0v62.0M363.0 3.0v66.0M369.0 8.6v54.8M375.0 7.0v58.1M381.0 7.9v56.1M387.0 6.0v60.1M399.0 11.6v48.8M405.0 11.2v49.5M429.0 10.3v51.5M435.0 3.7v64.7M441.0 5.3v61.4M447.0 5.0v62.0M453.0 4.3v63.4M459.0 7.0v58.1M465.0 7.6v56.8M471.0 8.6v54.8M477.0 5.6v60.7M483.0 3.0v66.0M489.0 9.9v52.1M495.0 7.9v56.1M501.0 5.3v61.4M507.0 8.3v55.4M513.0 6.3v59.4M519.0 8.9v54.1M531.0 7.6v56.8M537.0 6.3v59.4M543.0 5.3v61.4M549.0 5.0v62.0M555.0 3.7v64.7M561.0 9.6v52.8M591.0 9.9v52.1M597.0 9.3v53.5M603.0 7.9v56.1M609.0 7.3v57.4M615.0 10.3v51.5M621.0 8.6v54.8M627.0 8.9v54.1M633.0 4.3v63.4M669.0 6.6v58.7M675.0 6.3v59.4M681.0 13.6v44.9M687.0 5.3v61.4M693.0 7.9v56.1M705.0 6.3v59.4M711.0 14.2v43.6"/><path class="c" d="M189.0 3.0v66.0M303.0 8.9v54.1M417.0 10.9v50.2M573.0 4.3v63.4M579.0 10.6v50.8M651.0 6.3v59.4M657.0 6.6v58.7"/><path class="n" d="M33.0 14.9v42.2M45.0 6.6v58.7M165.0 23.5v25.1M183.0 33.5v5.0M195.0 33.0v5.9M201.0 12.6v46.9M261.0 7.6v56.8M297.0 11.2v49.5M309.0 14.6v42.9M393.0 12.9v46.2M411.0 30.1v11.9M423.0 33.5v5.0M525.0 20.8v30.4M567.0 23.5v25.1M585.0 33.5v5.0M639.0 20.5v31.0M645.0 33.5v5.0M663.0 33.5v5.0M699.0 13.9v44.2M717.0 18.5v35.0"/></svg><span class="rc-head"></span></div><div class="rc-times" aria-hidden="true" hidden><span class="rc-cur">0:00</span><span class="rc-dur">1:44</span></div></div><div class="rc-tools" hidden><button class="rc-skip" type="button" data-skip="-10" aria-label="Back 10 seconds"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4.6v4.3h4.3"/></svg><span>10</span></button><button class="rc-skip" type="button" data-skip="10" aria-label="Forward 10 seconds"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4.6v4.3h-4.3"/></svg><span>10</span></button><button class="rc-speed" type="button" aria-label="Playback speed 1 times. Press to change">1×</button></div></div><p class="rc-msg" role="status"></p><audio class="rc-audio" controls preload="none"><source src="/assets/audio/call-3ebfc497.mp3" type="audio/mpeg">Your browser cannot play this recording. <a href="/assets/audio/call-3ebfc497.mp3">Open the audio file</a>.</audio><div class="rc-trh"><h3>Transcript</h3><span class="rc-key" aria-hidden="true"><i class="k-a"></i>Agent<i class="k-c"></i>Caller</span></div><div class="rc-trbox" role="region" aria-label="Transcript of the recorded call" tabindex="0"><ol class="rc-tr"><li class="rl agent" data-t="0.30" data-e="3.10"><time class="rl-t" datetime="PT0S">0:00</time><span class="who">Agent</span><span class="say">Hello, I am Shreya calling on behalf of Lodha.</span></li><li class="rl agent" data-t="3.25" data-e="4.06"><time class="rl-t" datetime="PT3S">0:03</time><span class="who">Agent</span><span class="say">Am I speaking with Ashok?</span></li><li class="rl agent" data-t="5.56" data-e="6.45"><time class="rl-t" datetime="PT6S">0:05</time><span class="who">Agent</span><span class="say">Thank you, sir.</span></li><li class="rl agent" data-t="6.60" data-e="11.96"><time class="rl-t" datetime="PT7S">0:06</time><span class="who">Agent</span><span class="say">I&#x27;m calling about Lodha Whitefield at Hope Farm Junction in Whitefield, East Bangalore.</span></li><li class="rl agent" data-t="12.38" data-e="23.58"><time class="rl-t" datetime="PT12S">0:12</time><span class="who">Agent</span><span class="say">It is an ultra-luxury residential project with large format 3.5 and 4 BHK homes, plus exclusive penthouses, all close to the operational Hope Farm metro station.</span></li><li class="rl agent" data-t="24.04" data-e="25.64"><time class="rl-t" datetime="PT24S">0:24</time><span class="who">Agent</span><span class="say">What kind of home are you looking for?</span></li><li class="rl caller" data-t="26.94" data-e="27.74"><time class="rl-t" datetime="PT27S">0:26</time><span class="who">Caller</span><span class="say">3.5</span></li><li class="rl agent" data-t="29.02" data-e="30.17"><time class="rl-t" datetime="PT29S">0:29</time><span class="who">Agent</span><span class="say">Great choice, sir.</span></li><li class="rl agent" data-t="30.32" data-e="37.44"><time class="rl-t" datetime="PT30S">0:30</time><span class="who">Agent</span><span class="say">The 3.5 BHK homes here are large format, around 2,500 square feet, perfect if you want spacious living.</span></li><li class="rl agent" data-t="37.59" data-e="42.00"><time class="rl-t" datetime="PT38S">0:37</time><span class="who">Agent</span><span class="say">May I ask, is this home for you to live in or for investment?</span></li><li class="rl caller" data-t="43.00" data-e="43.66"><time class="rl-t" datetime="PT43S">0:43</time><span class="who">Caller</span><span class="say">Living.</span></li><li class="rl agent" data-t="44.65" data-e="45.73"><time class="rl-t" datetime="PT45S">0:44</time><span class="who">Agent</span><span class="say">That sounds good, sir.</span></li><li class="rl agent" data-t="45.88" data-e="53.28"><time class="rl-t" datetime="PT46S">0:45</time><span class="who">Agent</span><span class="say">Living here means you get a calm, spacious home with huge private decks and the metro just a minute away makes commuting easy.</span></li><li class="rl agent" data-t="53.73" data-e="56.00"><time class="rl-t" datetime="PT54S">0:53</time><span class="who">Agent</span><span class="say">What matters most to you in your new home?</span></li><li class="rl agent" data-t="56.62" data-e="58.65"><time class="rl-t" datetime="PT57S">0:56</time><span class="who">Agent</span><span class="say">Space, connectivity or something else?</span></li><li class="rl caller" data-t="59.27" data-e="60.19"><time class="rl-t" datetime="PT59S">0:59</time><span class="who">Caller</span><span class="say">Space.</span></li><li class="rl agent" data-t="61.74" data-e="63.95"><time class="rl-t" datetime="PT1M2S">1:01</time><span class="who">Agent</span><span class="say">Space is definitely a strong point here, sir.</span></li><li class="rl agent" data-t="64.14" data-e="70.69"><time class="rl-t" datetime="PT1M4S">1:04</time><span class="who">Agent</span><span class="say">With around 2,500 square feet in the 3.5 BHK, you get plenty of room to breathe and live comfortably.</span></li><li class="rl agent" data-t="71.19" data-e="75.34"><time class="rl-t" datetime="PT1M11S">1:11</time><span class="who">Agent</span><span class="say">Plus, the grand clubhouse and landscape gardens add to the feeling of openness.</span></li><li class="rl agent" data-t="76.04" data-e="81.14"><time class="rl-t" datetime="PT1M16S">1:16</time><span class="who">Agent</span><span class="say">Would you like the senior advisor to call you back with more details on the layouts and pricing?</span></li><li class="rl caller" data-t="82.34" data-e="83.67"><time class="rl-t" datetime="PT1M22S">1:22</time><span class="who">Caller</span><span class="say">Yes, please. Sure.</span></li><li class="rl agent" data-t="85.03" data-e="86.00"><time class="rl-t" datetime="PT1M25S">1:25</time><span class="who">Agent</span><span class="say">Perfect, sir.</span></li><li class="rl agent" data-t="86.16" data-e="91.78"><time class="rl-t" datetime="PT1M26S">1:26</time><span class="who">Agent</span><span class="say">What day and time would suit you best for the senior advisor to call you back and share all the details?</span></li><li class="rl caller" data-t="93.44" data-e="94.64"><time class="rl-t" datetime="PT1M33S">1:33</time><span class="who">Caller</span><span class="say">Tomorrow, anytime.</span></li><li class="rl agent" data-t="96.25" data-e="97.81"><time class="rl-t" datetime="PT1M36S">1:36</time><span class="who">Agent</span><span class="say">Tomorrow anytime works well sir.</span></li><li class="rl agent" data-t="98.00" data-e="100.33"><time class="rl-t" datetime="PT1M38S">1:38</time><span class="who">Agent</span><span class="say">The senior advisor will call you tomorrow on this number.</span></li><li class="rl agent" data-t="100.99" data-e="102.83"><time class="rl-t" datetime="PT1M41S">1:40</time><span class="who">Agent</span><span class="say">Have a great day ahead. Goodbye.</span></li></ol></div><div class="rc-foot"><p><strong>Want this on your own calls?</strong> Tell us your use case and we will walk you through how a Vynka agent would handle it.</p><a class="btn btn-primary" href="/contact/?topic=demo" data-open="demo" data-cta="Book a Live Demo" data-loc="call-recording">Book a Live Demo</a></div></div></section>
 
 <section class="section container" id="product">
-  <div class="head reveal">
-    <h2>Everything a phone team does, minus the headcount</h2>
-    <p>Built by comparing what the best voice AI platforms in the world do well, then combining it into one agent</p>
-  </div>
-  <div class="bento stagger">
-    <div class="tile big reveal">
-      <div class="icon-badge"><svg viewBox="0 0 24 24"><path d="M2 12h2.5l2-7 3 15 3-12 2 8 2-5H22"/></svg></div>
-      <h3>Sounds like a real conversation</h3>
-      <p>Under 300ms response time, with natural interruption handling built in</p>
-      <div class="mini-wave"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-    </div>
-    <div class="tile reveal">
-      <div class="icon-badge"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.6" ry="8.5"/><path d="M3.5 12h17"/></svg></div>
-      <h3>Speaks their language</h3>
-      <p>40+ languages, including deep Indian-language and Hinglish support</p>
-    </div>
-    <div class="tile reveal">
-      <div class="icon-badge"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></div>
-      <h3>No code required</h3>
-      <p>Describe the call, Vynka builds the flow. Drop into the API anytime</p>
-    </div>
-    <div class="tile reveal">
-      <div class="icon-badge"><svg viewBox="0 0 24 24"><path d="M8 2.5v5M16 2.5v5"/><path d="M5 7.5h14l-1 6a6 6 0 0 1-12 0z"/><path d="M12 18.5v3"/></svg></div>
-      <h3>Connects to your stack</h3>
-      <p>CRM, calendar and WhatsApp synced, plus 20+ tools via Zapier</p>
-    </div>
-    <div class="tile reveal">
-      <div class="icon-badge"><svg viewBox="0 0 24 24"><path d="M4 20.5V12M11 20.5V5.5M18 20.5v-8"/><path d="M2.5 20.5h19"/></svg></div>
-      <h3>Every call, measured</h3>
-      <p>Live transcripts, sentiment and outcomes on one dashboard</p>
-    </div>
-    <div class="tile reveal">
-      <div class="icon-badge"><svg viewBox="0 0 24 24"><path d="M3 7.5h12M11 3.5l4 4-4 4"/><path d="M21 16.5H9M13 20.5l-4-4 4-4"/></svg></div>
-      <h3>Hands off cleanly</h3>
-      <p>Escalates to a teammate mid-call, with full context carried over</p>
-    </div>
-    <div class="tile reveal">
-      <div class="icon-badge"><svg viewBox="0 0 24 24"><path d="M12 2.5l7.5 3v6c0 5.2-3.2 8.4-7.5 9.5-4.3-1.1-7.5-4.3-7.5-9.5v-6z"/><path d="M8.7 12l2.3 2.3 4.3-4.3"/></svg></div>
-      <h3>Built for regulated data</h3>
-      <p>SOC 2, HIPAA-ready, GDPR and DPDP Act compliance underway, with regional data residency</p>
-    </div>
+  <div class="head reveal"><h2>AI Calling Software Built for Real Business Workflows</h2><p>One AI calling platform for conversations that move work forward, from the first contact to the follow-up.</p></div>
+  <div class="bento stagger"><a class="tile s7 t-deep reveal" href="/solutions/inbound-ai-calling/"><div class="icon-badge"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/><path d="M20 3l-5 5M15 3.5V8h4.5"/></svg></div><h3>Inbound AI Calling</h3><p>Answer common questions, capture context and route conversations when people need a human</p><span class="go">Learn more <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="viz v-route" aria-hidden="true"><span class="node n-call"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/><path d="M20 3l-5 5M15 3.5V8h4.5"/></svg></span><span class="rail"><i></i></span><span class="node n-agent"><span class="eq"><b></b><b></b><b></b><b></b><b></b></span></span><span class="rail"><i></i></span><span class="node n-team"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><path d="M16 5.2a3.2 3.2 0 0 1 0 6M18.5 14.4A6 6 0 0 1 21.2 20"/></svg></span></div></a><a class="tile s5 t-brand reveal" href="/solutions/outbound-ai-calling/"><div class="icon-badge"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/><path d="M15 8l5-5M15.5 3H20v4.5"/></svg></div><h3>Outbound AI Calling</h3><p>Reach opted-in leads, run permitted follow-ups and keep call outcomes organised</p><span class="go">Learn more <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="viz v-route" aria-hidden="true"><span class="node n-agent"><span class="eq"><b></b><b></b><b></b><b></b><b></b></span></span><span class="rail"><i></i></span><span class="node n-call"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/><path d="M15 8l5-5M15.5 3H20v4.5"/></svg></span><span class="rail"><i></i></span><span class="node n-team"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16.5 12.5l2 2 3.5-3.5"/></svg></span></div></a><a class="tile s4 t-ink reveal" href="/solutions/lead-qualification/"><div class="icon-badge"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg></div><h3>Lead Qualification</h3><p>Collect requirements, assess interest and give sales teams usable next steps</p><span class="go">Learn more <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="viz v-meters" aria-hidden="true"><div class="m"><span>Need</span><span class="trk"><i style="--w:.92"></i></span></div><div class="m"><span>Budget</span><span class="trk"><i style="--w:.62"></i></span></div><div class="m"><span>Timeline</span><span class="trk"><i style="--w:.78"></i></span></div><span class="tag warm">Interest: Medium</span></div></a><div class="tile s4 t-paper reveal"><div class="icon-badge"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></div><h3>Appointment Booking</h3><p>Confirm availability, capture preferred slots and sync confirmed bookings when a calendar integration is enabled</p><div class="viz v-cal" aria-hidden="true"><span class="d">Mon</span><span class="d">Tue</span><span class="d">Wed</span><span class="d">Thu</span><span class="d">Fri</span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="hit"></span></div></div><a class="tile s4 t-paper reveal" href="/ai-calling-agent-india/#evaluate"><div class="icon-badge"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.6" ry="8.5"/><path d="M3.5 12h17"/></svg></div><h3>Multilingual Conversations</h3><p>Support customer conversations in the languages your deployment is configured and tested to handle</p><span class="go">Learn more <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="viz v-bub" aria-hidden="true"><span class="b a"><i style="width:34%"></i><i style="width:22%"></i></span><span class="b c"><i style="width:40%"></i></span><span class="b a"><i style="width:48%"></i><i style="width:18%"></i></span><span class="tag">Confirmed per deployment</span></div></a><a class="tile s12 t-ink reveal" href="/integrations/"><div class="icon-badge"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20.5V12M11 20.5V5.5M18 20.5v-8"/><path d="M2.5 20.5h19"/></svg></div><h3>Analytics and CRM Handoffs</h3><p>Review transcripts, call outcomes and workflow activity in a single place, according to your configured integrations</p><span class="go">Learn more <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="viz v-dash" aria-hidden="true"><div class="rows"><span class="r"><i style="width:44%"></i><i style="width:20%"></i></span><span class="r"><i style="width:36%"></i><i style="width:26%"></i></span><span class="r"><i style="width:52%"></i><i style="width:16%"></i></span></div><div class="bars"><i style="--h:.38"></i><i style="--h:.55"></i><i style="--h:.46"></i><i style="--h:.72"></i><i style="--h:.62"></i><i style="--h:.9"></i><i style="--h:.7"></i><i style="--h:.84"></i><i style="--h:.58"></i></div></div></a></div>
+</section>
+
+<section class="band ink" id="how-it-works">
+  <div class="section container">
+    <div class="head reveal"><h2>From first contact to follow-up in four steps</h2><p>Every Vynka workflow starts from how your team already handles calls.</p></div>
+    <div class="split wide-left"><div class="reveal"><ol class="steps-list"><li><div><h3>Define the workflow</h3><p>Tell us the goal of the call, the questions to ask and when a person should take over</p></div></li><li><div><h3>Configure and test</h3><p>The agent is set up with your scripts, languages and integrations, then tested on your own scenarios</p></div></li><li><div><h3>Go live</h3><p>Start with inbound calls, outbound follow-ups or both</p></div></li><li><div><h3>Review and refine</h3><p>Check transcripts and call outcomes, then adjust the workflow</p></div></li></ol></div><div class="reveal sticky-col"><div class="outcome"><div class="outcome-head"><strong>Call outcome</strong><span class="illus-tag">Illustrative example</span></div><dl><div class="row"><dt>Status</dt><dd><span class="tag warm">Callback requested</span></dd></div><div class="row"><dt>Interest</dt><dd><span class="tag">Medium</span></dd></div><div class="row"><dt>Preferred callback</dt><dd>Friday, 3:00 PM IST</dd></div><div class="row"><dt>Summary</dt><dd>Looking for a 2 BHK in Whitefield within budget. Confirm preference before scheduling</dd></div><div class="row"><dt>Next step</dt><dd>Sales team follow-up</dd></div></dl></div></div></div>
   </div>
 </section>
 
-<section class="container" id="integrations" style="padding-top:20px;padding-bottom:60px">
-  <div class="integrations-head reveal"><h2>Works with the tools you already run</h2></div>
-  <div class="marquee reveal">
-    <div class="marquee-track slow">
-      <b>Salesforce</b><b>HubSpot</b><b>Zendesk</b><b>Zoho CRM</b><b>Pipedrive</b><b>Twilio</b><b>Zapier</b><b>Shopify</b><b>Slack</b><b>Google Calendar</b>
-      <b>Salesforce</b><b>HubSpot</b><b>Zendesk</b><b>Zoho CRM</b><b>Pipedrive</b><b>Twilio</b><b>Zapier</b><b>Shopify</b><b>Slack</b><b>Google Calendar</b>
-    </div>
-  </div>
+<section class="section container" id="use-cases">
+  <div class="head reveal"><h2>Where teams use AI calling</h2><p>Examples of workflows an AI calling agent can support, depending on how it is configured.</p></div>
+  <div class="grid-4 stagger"><a class="usecard reveal" href="/industries/real-estate/"><div class="icon-badge"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><h3>Real estate lead follow-up</h3><p>Qualify property enquiries and plan site visits</p><span class="go">Learn more <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><div class="usecard reveal"><div class="icon-badge"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></div><h3>Reminders and booking</h3><p>Confirm slots and send reminder calls where a calendar integration is enabled</p></div><div class="usecard reveal"><div class="icon-badge"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16.5 12.5l2 2 3.5-3.5"/></svg></div><h3>Recruitment screening</h3><p>Collect availability and role-specific answers before a recruiter steps in</p></div><div class="usecard reveal"><div class="icon-badge"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 13.5v-1.5a8 8 0 0 1 16 0v1.5"/><rect x="2.5" y="13" width="4.5" height="6.5" rx="1.8"/><rect x="17" y="13" width="4.5" height="6.5" rx="1.8"/></svg></div><h3>Customer calls</h3><p>Answer common delivery and service questions and pass issues to the right team</p></div></div>
 </section>
 
-<section class="band" id="how-it-works">
-<div class="section container">
-  <div class="head reveal">
-    <h2>From brief to live agent in four steps</h2>
+<section class="band ink" id="pricing" data-track-view="pricing">
+  <div class="section container">
+    <div class="head reveal center"><h2>Pricing that scales with your call volume</h2><p>Published rates are per connected call. Request a quote to confirm the terms for your use case.</p></div>
+    <div class="pricing stagger"><div class="plan reveal"><span class="pill">0 to 5,000 calls a month</span><div class="price">₹10<span> per connected call</span></div><p>Published rate for the first band</p><a class="btn btn-ghost btn-block" href="/contact/?topic=quote" data-open="quote" data-cta="Request a Quote" data-loc="pricing-preview">Request a Quote</a></div><div class="plan reveal"><span class="pill">5,001 to 10,000 calls a month</span><div class="price">₹9<span> per connected call</span></div><p>Published rate for the second band</p><a class="btn btn-primary btn-block" href="/contact/?topic=quote" data-open="quote" data-cta="Request a Quote" data-loc="pricing-preview">Request a Quote</a></div><div class="plan reveal"><span class="pill">More than 10,000 calls a month</span><div class="price">Custom</div><p>Volume pricing agreed in your quote</p><a class="btn btn-ghost btn-block" href="/contact/?topic=demo" data-open="demo" data-cta="Talk to Sales" data-loc="pricing-preview">Talk to Sales</a></div></div>
+    <p class="pricenote">Billing terms, including how the bands apply to your monthly volume, taxes and any other charges, are confirmed in your quote. <a class="text-link" href="/pricing/">See pricing details</a></p>
   </div>
-  <div class="steps stagger">
-    <div class="step reveal"><div class="num"></div><h3>Design the conversation</h3><p>Describe the goal, Vynka drafts the flow and fallbacks</p></div>
-    <div class="step reveal"><div class="num"></div><h3>Connect your stack</h3><p>Link numbers, CRM and calendar. Live in under a day</p></div>
-    <div class="step reveal"><div class="num"></div><h3>Go live</h3><p>Handle inbound calls or launch outbound campaigns at any volume</p></div>
-    <div class="step reveal"><div class="num"></div><h3>Refine weekly</h3><p>Review transcripts and outcomes, then adjust</p></div>
-  </div>
-</div>
-</section>
-
-<section class="section container" id="solutions">
-  <div class="head reveal">
-    <h2>One agent, five jobs</h2>
-  </div>
-  <div class="grid-5 stagger">
-    <div class="usecard reveal">
-      <div class="icon-badge"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></div>
-      <h3>Sales &amp; lead qualification</h3><p>Every lead called within minutes and handed to your reps when warm</p>
-    </div>
-    <div class="usecard reveal">
-      <div class="icon-badge"><svg viewBox="0 0 24 24"><path d="M4 13.5v-1.5a8 8 0 0 1 16 0v1.5"/><rect x="2.5" y="13" width="4.5" height="6.5" rx="1.8"/><rect x="17" y="13" width="4.5" height="6.5" rx="1.8"/></svg></div>
-      <h3>Customer support</h3><p>Round-the-clock answers, with full context on any human escalation</p>
-    </div>
-    <div class="usecard reveal">
-      <div class="icon-badge"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></div>
-      <h3>Appointments &amp; reminders</h3><p>Book, confirm and reschedule, with reminder calls that cut no-shows</p>
-    </div>
-    <div class="usecard reveal">
-      <div class="icon-badge"><svg viewBox="0 0 24 24"><path d="M12 3a5.2 5.2 0 0 0-5.2 5.2v3l-2 4h14.4l-2-4v-3A5.2 5.2 0 0 0 12 3z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></div>
-      <h3>Payment follow-ups</h3><p>EMI and due-date reminders, logged automatically</p>
-    </div>
-    <div class="usecard reveal">
-      <div class="icon-badge"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16.5 12.5l2 2 3.5-3.5"/></svg></div>
-      <h3>Recruitment screening</h3><p>First-round screening at scale, so recruiters focus on shortlists</p>
-    </div>
-  </div>
-</section>
-
-<section class="band">
-<div class="section container">
-  <div class="head reveal"><h2>Why teams move off IVRs and call queues</h2></div>
-  <div class="tablewrap reveal">
-  <table>
-    <tr><th>Compare</th><th class="vcol">Vynka</th><th>Legacy IVR</th><th>Human-only team</th></tr>
-    <tr class="hi"><td class="brand"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>Available</td><td class="vcol"><span class="mini-dot"></span>24/7</td><td>24/7</td><td>Business hours</td></tr>
-    <tr><td class="brand"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.6" ry="8.5"/><path d="M3.5 12h17"/></svg>Languages</td><td class="vcol"><span class="mini-dot"></span>40+, including regional</td><td>Usually 1 or 2</td><td>Limited by hiring</td></tr>
-    <tr class="hi"><td class="brand"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Time to launch</td><td class="vcol"><span class="mini-dot"></span>Days</td><td>Weeks</td><td>Weeks to months</td></tr>
-    <tr><td class="brand"><svg viewBox="0 0 24 24"><path d="M11 3H5a2 2 0 0 0-2 2v6l10 10 8-8L11 3z"/><circle cx="7.5" cy="7.5" r="1.1"/></svg>Cost per resolved call</td><td class="vcol"><span class="mini-dot"></span>Low, usage-based</td><td>Low, but low resolution</td><td>High, per agent</td></tr>
-    <tr class="hi"><td class="brand"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Handles volume spikes</td><td class="vcol"><span class="mini-dot"></span>Scales instantly</td><td>Fixed capacity</td><td>Requires hiring</td></tr>
-  </table>
-  </div>
-</div>
-</section>
-
-<section class="section container" id="pricing">
-  <div class="head reveal"><h2>Pricing that scales with your call volume</h2><p>Simple, tiered pricing per connected call. The more you use Vynka, the lower your rate</p></div>
-
-  <div class="calc reveal">
-    <div class="calc-row"><label for="calcSlider">Calls per month</label><span class="calc-value" id="calcCalls">1,000</span></div>
-    <input type="range" id="calcSlider" min="100" max="10000" step="100" value="1000" aria-label="Calls per month">
-    <p class="calc-note">Billed only on connected calls, tiered automatically as your volume grows</p>
-    <div class="calc-out">
-      <div><span>Applicable rate</span><b id="calcRate">₹10/call</b></div>
-      <div><span>Est. monthly cost</span><b id="calcCost">₹10,000</b></div>
-    </div>
-  </div>
-
-  <div class="pricing stagger">
-    <div class="plan reveal">
-      <span class="pill">0 – 5,000 calls/mo</span>
-      <div class="price">₹10<span>/connected call</span></div>
-      <p class="muted">Pay only for what connects</p>
-      <ul>
-        <li>1 phone number</li>
-        <li>No-code call builder</li>
-        <li>Core CRM integrations</li>
-        <li>Email support</li>
-      </ul>
-      <button type="button" class="btn btn-ghost btn-block" data-open="startModal">Start free</button>
-    </div>
-    <div class="plan featured reveal">
-      <span class="pill">Most popular</span>
-      <div class="price">₹9<span>/connected call</span></div>
-      <p class="muted">For 5,001–10,000 calls a month</p>
-      <ul>
-        <li>Unlimited phone numbers</li>
-        <li>No-code builder + full API</li>
-        <li>Full integration library</li>
-        <li>Live analytics dashboard</li>
-        <li>Priority support</li>
-      </ul>
-      <button type="button" class="btn btn-primary btn-block" data-open="startModal">Start free trial</button>
-    </div>
-    <div class="plan reveal">
-      <span class="pill">10,000+ calls/mo</span>
-      <div class="price">Custom</div>
-      <p class="muted">For high-volume &amp; regulated teams</p>
-      <ul>
-        <li>Unlimited concurrent calls</li>
-        <li>SOC 2 &amp; HIPAA-ready options (in progress)</li>
-        <li>Dedicated infrastructure</li>
-        <li>Dedicated success manager</li>
-      </ul>
-      <button type="button" class="btn btn-ghost btn-block" data-open="demoModal">Talk to sales</button>
-    </div>
-  </div>
-  <p class="pricenote">Rates apply to connected calls only and exclude applicable taxes</p>
-</section>
-
-<section class="band">
-<div class="section container">
-  <div class="grid-3 stagger">
-    <div class="quote reveal"><div class="stars">★★★★★</div><p>"We used to lose leads overnight. Now every one gets a call back within minutes."</p><div class="who">Ananya Rao, Operations Lead</div></div>
-    <div class="quote reveal"><div class="stars">★★★★★</div><p>"Setup took an afternoon, not a sprint. The handoff to our team is seamless."</p><div class="who">Marcus Webb, Head of Support</div></div>
-    <div class="quote reveal"><div class="stars">★★★★★</div><p>"Our EMI reminder calls run in Hindi and English without ever sounding scripted."</p><div class="who">Priya Iyer, Founder</div></div>
-  </div>
-</div>
 </section>
 
 <section class="section container" id="faq">
   <div class="head reveal"><h2>Questions, answered</h2></div>
-  <div class="faq reveal">
-    <details open><summary>How natural does Vynka actually sound?</summary><p>Vynka responds in under 300ms and handles interruptions naturally. Most callers can't tell it's AI unless told</p></details>
-    <details><summary>Which languages does it support?</summary><p>40+ languages, including Hindi, Tamil, Telugu, Bengali, Kannada and Marathi, with natural code-switching mid-call</p></details>
-    <details><summary>Do I need a developer to set this up?</summary><p>No. The no-code builder covers most flows, drop into the API for finer control</p></details>
-    <details><summary>Is my data secure?</summary><p>SOC 2 Type II, HIPAA-readiness, GDPR and India's DPDP Act compliance are all in progress, with regional data residency options in India, the US or the EU</p></details>
-    <details><summary>Can a call be handed to a real person?</summary><p>Yes. Vynka can transfer mid-call with full context, so nothing gets re-asked</p></details>
-    <details><summary>Does Vynka handle outbound calls too?</summary><p>Yes. Outbound campaigns for reminders and outreach, alongside every inbound call</p></details>
-    <details><summary>How does billing work?</summary><p>₹10 per connected call for your first 5,000 calls each month, then ₹9 per call up to 10,000. Above that, pricing is custom. Only connected calls are billed, unanswered attempts cost nothing</p></details>
-  </div>
+  <div class="faq-grid"><div class="faq-item"><h3>What is an AI calling agent?</h3><p>An AI calling agent is software that conducts phone conversations using speech recognition, language understanding and voice generation. Depending on its integrations and configuration, it can answer incoming questions, call permitted leads, capture requirements, schedule appointments and transfer complex conversations to a human representative. Results depend on call quality, available data and workflow design.</p></div><div class="faq-item"><h3>Can Vynka make outbound calls as well as answer inbound calls?</h3><p>Yes. A Vynka workflow can be set up for inbound calls, outbound calls or both. Outbound calling is meant for people you are permitted to contact, such as leads who have opted in, and you remain responsible for consent and for following the telecom rules that apply to your calls. See <a href="/solutions/outbound-ai-calling/">outbound AI calling</a> and <a href="/solutions/inbound-ai-calling/">inbound AI calling</a> for details.</p></div><div class="faq-item"><h3>Which languages can Vynka speak?</h3><p>Language support is confirmed for each deployment. Tell us which languages your callers use, including any mix such as Hindi and English, and we will confirm what is supported and show it on your own use case before you commit. See <a href="/ai-calling-agent-india/#evaluate">what to evaluate when choosing an AI calling agent in India</a>.</p></div><div class="faq-item"><h3>Can a call be handed to a person?</h3><p>Yes, when you configure a handoff. You decide when a conversation should move to your team, for example when the caller asks for a person or the question is outside what the agent is set up to handle. How the transfer works depends on your telephony setup and on who is available to take the call.</p></div><div class="faq-item"><h3>How is Vynka priced?</h3><p>Published rates are ₹10 per connected call for 0 to 5,000 calls a month and ₹9 per connected call for 5,001 to 10,000 calls a month. Above 10,000 calls a month, pricing is custom. Billing terms, including how the bands apply to your volume, taxes and any other charges, are confirmed in your quote. See <a href="/pricing/">pricing</a> for details.</p></div><div class="faq-item"><h3>Is Vynka SOC 2, HIPAA, GDPR or DPDP compliant?</h3><p>Not yet. SOC 2, HIPAA-readiness, GDPR and DPDP Act compliance work is in progress, and Vynka does not claim certification or compliance with these frameworks today. See <a href="/security/">Security</a> for what we can share and how to request documentation.</p></div></div>
 </section>
 
-<section class="section container">
-  <div class="final reveal" id="get-started">
-    <h2>Ready to never miss a call again?</h2>
-    <p class="muted" style="margin-top:12px">Set up your first Vynka agent today, no credit card required to start</p>
-    <div class="cta-row">
-      <button type="button" class="btn btn-primary" data-open="startModal">Start free</button>
-      <button type="button" class="btn btn-ghost" data-open="demoModal">Book a demo</button>
-    </div>
-  </div>
-</section>
+<section class="final aurora"><canvas class="wall" data-wall="cta" aria-hidden="true"></canvas><div class="container final-in reveal"><h2>See a Vynka Calling Workflow in Action</h2><p>Tell us your use case and we will walk you through how a Vynka agent would handle it.</p><div class="cta-row"><a class="btn btn-primary" href="/contact/?topic=demo" data-open="demo" data-cta="Book a Live Demo" data-loc="final-cta">Book a Live Demo</a><a class="btn btn-ghost" href="/contact/?topic=access" data-open="access" data-cta="Request Access" data-loc="final-cta">Request Access</a></div><p class="final-alt">Prefer to talk? <a class="text-link" href="tel:+919180573548" data-loc="final-cta"><span>Call +91 91805 73548</span></a> or <a class="text-link" href="https://wa.me/919180573548?text=Hi%20Vynka%2C%20I%20would%20like%20to%20know%20more%20about%20AI%20calling%20for%20my%20business." target="_blank" rel="noopener" data-loc="final-cta"><span>WhatsApp us</span><span class="sr-only"> (opens in a new tab)</span></a></p></div></section>
 
 </main>
-
-<a href="#top" class="back-top" id="backTop" aria-label="Back to top">↑</a>
-
-<footer>
-  <div class="container">
-    <div class="fgrid">
-      <div>
-        <div class="logo" style="font-size:1.2rem">Vynka<span style="color:var(--accent)">.</span></div>
-        <p class="muted" style="margin-top:10px;font-size:.88rem;max-width:26ch">Voice AI for every call your business makes</p>
-      </div>
-      <div><h4>Product</h4><ul><li><a href="#product">Features</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#integrations">Integrations</a></li><li><a href="#">Security</a></li></ul></div>
-      <div><h4>Solutions</h4><ul><li><a href="#solutions">Sales</a></li><li><a href="#solutions">Support</a></li><li><a href="#solutions">Scheduling</a></li><li><a href="#solutions">Collections</a></li></ul></div>
-      <div><h4>Company</h4><ul><li><a href="#">About</a></li><li><a href="#">Careers</a></li><li><a href="#">Contact</a></li></ul></div>
-      <div><h4>Legal</h4><ul><li><a href="https://claude.ai/artifact/JzBZKRwofPFqY12UpcEBA2" target="_blank" rel="noopener">Privacy policy</a></li><li><a href="#">Terms of service</a></li></ul></div>
-    </div>
-    <div class="fbottom">
-      <span>© 2026 Vynka. All rights reserved.</span>
-      <span>Made for teams who'd rather not miss a call.</span>
-    </div>
-  </div>
-</footer>
-
-<div class="modal-overlay" id="modalOverlay">
-  <div class="modal" id="startModal">
-    <button class="modal-close" data-close aria-label="Close">&times;</button>
-    <div class="modal-body">
-      <h3>Start free</h3>
-      <p class="muted">Tell us a little about you and we'll get you set up</p>
-      <form id="startForm">
-        <label>Full Name<input type="text" name="name" autocomplete="name" required></label>
-        <label>Phone Number<input type="tel" name="phone" autocomplete="tel" required></label>
-        <label>Email ID<input type="email" name="email" autocomplete="email" required></label>
-        <button type="submit" class="btn btn-primary btn-block">Submit</button>
-      </form>
-    </div>
-    <div class="modal-success">
-      <div class="success-check">✓</div>
-      <p>Thanks! Our senior advisor will get in touch soon.</p>
-      <button type="button" class="btn btn-ghost" data-close>Close</button>
-    </div>
-  </div>
-
-  <div class="modal" id="demoModal">
-    <button class="modal-close" data-close aria-label="Close">&times;</button>
-    <div class="modal-body">
-      <h3>Book a live demo</h3>
-      <p class="muted">Pick a time that works and we'll set it up</p>
-      <form id="demoForm">
-        <label>Full Name<input type="text" name="name" autocomplete="name" required></label>
-        <label>Phone Number<input type="tel" name="phone" autocomplete="tel" required></label>
-        <label>Email ID<input type="email" name="email" autocomplete="email" required></label>
-        <div class="row2">
-          <label>Preferred date<input type="date" name="date" required></label>
-          <label>Preferred time<input type="time" name="time" required></label>
-        </div>
-        <button type="submit" class="btn btn-primary btn-block">Request demo</button>
-      </form>
-    </div>
-    <div class="modal-success">
-      <div class="success-check">✓</div>
-      <p>You'll receive an email with the meeting link.</p>
-      <button type="button" class="btn btn-ghost" data-close>Close</button>
-    </div>
-  </div>
+<footer class="site-footer ink"><div class="container"><div class="fgrid"><div class="fbrand"><a class="logo" href="/" aria-label="Vynka home"><img class="mark" src="/assets/img/vynka-mark.webp" width="40" height="44" alt="" decoding="async"><span>Vynka</span></a><p>AI voice calling for inbound and outbound business calls</p><ul class="fcontact" aria-label="Call or message us"><li><a href="tel:+919180573548" data-loc="footer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Call +91 91805 73548</span></a></li><li><a href="https://wa.me/919180573548?text=Hi%20Vynka%2C%20I%20would%20like%20to%20know%20more%20about%20AI%20calling%20for%20my%20business." target="_blank" rel="noopener" data-loc="footer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4z"/></svg><span>WhatsApp us</span><span class="sr-only"> (opens in a new tab)</span></a></li></ul></div><div><p class="ftitle">Product</p><ul aria-label="Product"><li><a href="/ai-calling-agent-india/">AI Calling Agent</a></li><li><a href="/solutions/outbound-ai-calling/">Outbound Calling</a></li><li><a href="/solutions/inbound-ai-calling/">Inbound Calling</a></li><li><a href="/solutions/lead-qualification/">Lead Qualification</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/integrations/">Integrations</a></li></ul></div><div><p class="ftitle">Industries</p><ul aria-label="Industries"><li><a href="/industries/real-estate/">Real Estate</a></li></ul></div><div><p class="ftitle">Company</p><ul aria-label="Company"><li><a href="/about/">About</a></li><li><a href="/contact/">Contact</a></li><li><a href="/security/">Security</a></li></ul></div><div><p class="ftitle">Legal</p><ul aria-label="Legal"><li><a href="/privacy-policy/">Privacy Policy</a></li></ul></div></div><div class="fbottom"><span>&copy; 2026 Vynka. All rights reserved.</span><span>Made for teams who'd rather not miss a call</span></div></div><span class="fword" aria-hidden="true">Vynka</span><a href="#main" class="back-top" id="back-top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg></a></footer>
 </div>
-
-<script>
-document.getElementById('burger').addEventListener('click',function(){
-  document.getElementById('navlinks').classList.toggle('open');
-});
-document.querySelectorAll('.navlinks a').forEach(function(a){
-  a.addEventListener('click',function(){document.getElementById('navlinks').classList.remove('open');});
-});
-var s=12;
-setInterval(function(){
-  s++;
-  var m=Math.floor(s/60), sec=s%60;
-  document.getElementById('timer').textContent=m+':'+(sec<10?'0':'')+sec;
-},1000);
-
-var io=new IntersectionObserver(function(entries){
-  entries.forEach(function(e){
-    if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
-  });
-},{threshold:.15});
-document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
-
-function countUp(el,target,suffix,duration){
-  var start=null;
-  function step(ts){
-    if(!start) start=ts;
-    var p=Math.min((ts-start)/duration,1);
-    el.textContent=Math.floor(p*target)+suffix;
-    if(p<1) requestAnimationFrame(step);
-  }
-  requestAnimationFrame(step);
-}
-window.addEventListener('load',function(){
-  countUp(document.getElementById('statResponse'),280,'ms',1100);
-  countUp(document.getElementById('statLang'),40,'+',1100);
-});
-
-var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(!reduceMotion){
-  var callStates=['Live','Listening','Responding'];
-  var ci=0;
-  setInterval(function(){
-    ci=(ci+1)%callStates.length;
-    var el=document.getElementById('callState');
-    if(el) el.textContent=callStates[ci];
-  },2200);
-}
-
-var slider=document.getElementById('calcSlider');
-function updateCalc(){
-  var calls=+slider.value;
-  var cost, rate;
-  if(calls<=5000){ cost=calls*10; rate='₹10/call'; }
-  else{ cost=5000*10+(calls-5000)*9; rate='₹9/call'; }
-  document.getElementById('calcCalls').textContent=calls.toLocaleString('en-IN');
-  document.getElementById('calcRate').textContent=rate;
-  document.getElementById('calcCost').textContent='₹'+cost.toLocaleString('en-IN');
-}
-slider.addEventListener('input',updateCalc);
-updateCalc();
-
-var root=document.documentElement;
-var storedTheme=null;
-try{ storedTheme=localStorage.getItem('vynka-theme'); }catch(e){}
-var systemDark=window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-root.setAttribute('data-theme', storedTheme || (systemDark?'dark':'light'));
-document.getElementById('themeToggle').addEventListener('click',function(){
-  var cur=root.getAttribute('data-theme');
-  var next=cur==='dark'?'light':'dark';
-  root.setAttribute('data-theme',next);
-  try{ localStorage.setItem('vynka-theme',next); }catch(e){}
-});
-
-var progressEl=document.getElementById('progress');
-var backTopEl=document.getElementById('backTop');
-window.addEventListener('scroll',function(){
-  var d=document.documentElement;
-  var pct=(d.scrollTop)/(d.scrollHeight-d.clientHeight)*100;
-  progressEl.style.width=pct+'%';
-  if(d.scrollTop>600) backTopEl.classList.add('show'); else backTopEl.classList.remove('show');
-},{passive:true});
-
-/* ---- Lead capture modals ---- */
-var SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbx0bkw_CHpXkLffOSdnRP150kn_k3EmbOcmDwOC_gWX8rYgR9dSlXoCNgOHJScerRaNeQ/exec";
-
-var overlay = document.getElementById('modalOverlay');
-function openModal(id){
-  document.querySelectorAll('.modal').forEach(function(m){ m.classList.remove('active','submitted'); });
-  var m = document.getElementById(id);
-  m.classList.add('active');
-  overlay.classList.add('open');
-  var form = m.querySelector('form');
-  if(form) form.reset();
-}
-function closeModal(){ overlay.classList.remove('open'); }
-document.querySelectorAll('[data-open]').forEach(function(btn){
-  btn.addEventListener('click', function(){ openModal(btn.getAttribute('data-open')); });
-});
-document.querySelectorAll('[data-close]').forEach(function(el){
-  el.addEventListener('click', closeModal);
-});
-overlay.addEventListener('click', function(e){ if(e.target === overlay) closeModal(); });
-document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeModal(); });
-
-function submitLead(fields, modalEl){
-  if(SHEET_ENDPOINT.indexOf('PASTE_YOUR') === -1){
-    var body = new URLSearchParams(fields);
-    fetch(SHEET_ENDPOINT, { method:'POST', mode:'no-cors', body: body }).catch(function(){});
-  }
-  modalEl.classList.add('submitted');
-}
-document.getElementById('startForm').addEventListener('submit', function(e){
-  e.preventDefault();
-  var f = e.target;
-  submitLead({ name:f.name.value, phone:f.phone.value, email:f.email.value, date:'', time:'' }, document.getElementById('startModal'));
-});
-document.getElementById('demoForm').addEventListener('submit', function(e){
-  e.preventDefault();
-  var f = e.target;
-  submitLead({ name:f.name.value, phone:f.phone.value, email:f.email.value, date:f.date.value, time:f.time.value }, document.getElementById('demoModal'));
-});
-</script>
+<div class="modal-overlay" id="modal-overlay"><div class="modal" id="modal-demo" role="dialog" aria-modal="true" aria-labelledby="modal-demo-title"><button type="button" class="modal-close" data-close aria-label="Close dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="form-body"><h2 id="modal-demo-title">Book a Live Demo</h2><p class="form-intro">Tell us a little about you and what you want to automate. We will contact you to confirm a time.</p><form class="lead-form" id="form-demo" data-kind="demo" method="post" action="https://script.google.com/macros/s/AKfycbx0bkw_CHpXkLffOSdnRP150kn_k3EmbOcmDwOC_gWX8rYgR9dSlXoCNgOHJScerRaNeQ/exec" novalidate><input type="hidden" name="type" value="demo"><div class="field"><label for="form-demo-name">Full name</label><input id="form-demo-name" name="name" type="text" autocomplete="name" aria-describedby="form-demo-name-err" required aria-required="true"><span class="err" id="form-demo-name-err" data-err="name"></span></div><div class="field"><label for="form-demo-email">Work email</label><input id="form-demo-email" name="email" type="email" inputmode="email" autocomplete="email" aria-describedby="form-demo-email-err" required aria-required="true"><span class="err" id="form-demo-email-err" data-err="email"></span></div><div class="field"><label for="form-demo-phone">Phone number</label><input id="form-demo-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="form-demo-phone-err form-demo-phone-hint" required aria-required="true"><span class="hint" id="form-demo-phone-hint">Indian mobile numbers need no country code. For other countries start with + and the country code</span><span class="err" id="form-demo-phone-err" data-err="phone"></span></div><div class="field"><label for="form-demo-company">Company <small>(optional)</small></label><input id="form-demo-company" name="company" type="text" autocomplete="organization" aria-describedby="form-demo-company-err"><span class="err" id="form-demo-company-err" data-err="company"></span></div><div class="field"><label for="form-demo-use_case">What would you like to automate?</label><select id="form-demo-use_case" name="use_case" aria-describedby="form-demo-use_case-err"><option value="">Select (optional)</option><option value="inbound">Inbound calls</option><option value="outbound">Outbound follow-ups</option><option value="qualification">Lead qualification</option><option value="booking">Appointment booking</option><option value="real_estate">Real estate</option><option value="other">Something else</option></select><span class="err" id="form-demo-use_case-err" data-err="use_case"></span></div><div class="row2"><div class="field"><label for="form-demo-date">Preferred date <small>(optional)</small></label><input id="form-demo-date" name="date" type="date" aria-describedby="form-demo-date-err"><span class="err" id="form-demo-date-err" data-err="date"></span></div><div class="field"><label for="form-demo-time">Preferred time <small>(optional)</small></label><input id="form-demo-time" name="time" type="time" aria-describedby="form-demo-time-err form-demo-time-hint"><span class="hint" id="form-demo-time-hint">India Standard Time. This is a preference, we will confirm a slot with you</span><span class="err" id="form-demo-time-err" data-err="time"></span></div></div><div class="hp" aria-hidden="true"><label for="form-demo-website">Leave this field empty</label><input type="text" id="form-demo-website" name="website" tabindex="-1" autocomplete="off"></div><p class="consent">By submitting, you agree that Vynka may contact you about your request by phone or email. Read our <a href="/privacy-policy/">Privacy Policy</a>.</p><p class="form-status" role="alert"></p><button type="submit" class="btn btn-primary btn-block">Request a Demo</button></form></div><div class="form-success" hidden><div class="success-check"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3 tabindex="-1">Request received</h3><p data-success-text style="margin-top:8px"></p><p class="success-alt">Prefer to talk now? <a class="text-link" href="tel:+919180573548" data-loc="form-success"><span>Call +91 91805 73548</span></a> or <a class="text-link" href="https://wa.me/919180573548?text=Hi%20Vynka%2C%20I%20would%20like%20to%20know%20more%20about%20AI%20calling%20for%20my%20business." target="_blank" rel="noopener" data-loc="form-success"><span>WhatsApp us</span><span class="sr-only"> (opens in a new tab)</span></a></p><button type="button" class="btn btn-ghost" data-close>Close</button></div></div><div class="modal" id="modal-quote" role="dialog" aria-modal="true" aria-labelledby="modal-quote-title"><button type="button" class="modal-close" data-close aria-label="Close dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="form-body"><h2 id="modal-quote-title">Request a Quote</h2><p class="form-intro">Share your expected call volume and we will be in touch about your quote.</p><form class="lead-form" id="form-quote" data-kind="quote" method="post" action="https://script.google.com/macros/s/AKfycbx0bkw_CHpXkLffOSdnRP150kn_k3EmbOcmDwOC_gWX8rYgR9dSlXoCNgOHJScerRaNeQ/exec" novalidate><input type="hidden" name="type" value="quote"><div class="field"><label for="form-quote-name">Full name</label><input id="form-quote-name" name="name" type="text" autocomplete="name" aria-describedby="form-quote-name-err" required aria-required="true"><span class="err" id="form-quote-name-err" data-err="name"></span></div><div class="field"><label for="form-quote-email">Work email</label><input id="form-quote-email" name="email" type="email" inputmode="email" autocomplete="email" aria-describedby="form-quote-email-err" required aria-required="true"><span class="err" id="form-quote-email-err" data-err="email"></span></div><div class="field"><label for="form-quote-phone">Phone number</label><input id="form-quote-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="form-quote-phone-err form-quote-phone-hint" required aria-required="true"><span class="hint" id="form-quote-phone-hint">Indian mobile numbers need no country code. For other countries start with + and the country code</span><span class="err" id="form-quote-phone-err" data-err="phone"></span></div><div class="field"><label for="form-quote-company">Company <small>(optional)</small></label><input id="form-quote-company" name="company" type="text" autocomplete="organization" aria-describedby="form-quote-company-err"><span class="err" id="form-quote-company-err" data-err="company"></span></div><div class="field"><label for="form-quote-volume">Expected call volume</label><select id="form-quote-volume" name="volume" aria-describedby="form-quote-volume-err"><option value="">Select (optional)</option><option value="upto_5000">Up to 5,000 connected calls a month</option><option value="5001_10000">5,001 to 10,000 connected calls a month</option><option value="gt_10000">More than 10,000 connected calls a month</option><option value="unsure">Not sure yet</option></select><span class="err" id="form-quote-volume-err" data-err="volume"></span></div><div class="field"><label for="form-quote-message">Message <small>(optional)</small></label><textarea id="form-quote-message" name="message" rows="4" maxlength="1000" aria-describedby="form-quote-message-err"></textarea><span class="err" id="form-quote-message-err" data-err="message"></span></div><div class="hp" aria-hidden="true"><label for="form-quote-website">Leave this field empty</label><input type="text" id="form-quote-website" name="website" tabindex="-1" autocomplete="off"></div><p class="consent">By submitting, you agree that Vynka may contact you about your request by phone or email. Read our <a href="/privacy-policy/">Privacy Policy</a>.</p><p class="form-status" role="alert"></p><button type="submit" class="btn btn-primary btn-block">Request a Quote</button></form></div><div class="form-success" hidden><div class="success-check"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3 tabindex="-1">Request received</h3><p data-success-text style="margin-top:8px"></p><p class="success-alt">Prefer to talk now? <a class="text-link" href="tel:+919180573548" data-loc="form-success"><span>Call +91 91805 73548</span></a> or <a class="text-link" href="https://wa.me/919180573548?text=Hi%20Vynka%2C%20I%20would%20like%20to%20know%20more%20about%20AI%20calling%20for%20my%20business." target="_blank" rel="noopener" data-loc="form-success"><span>WhatsApp us</span><span class="sr-only"> (opens in a new tab)</span></a></p><button type="button" class="btn btn-ghost" data-close>Close</button></div></div><div class="modal" id="modal-access" role="dialog" aria-modal="true" aria-labelledby="modal-access-title"><button type="button" class="modal-close" data-close aria-label="Close dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="form-body"><h2 id="modal-access-title">Request Access</h2><p class="form-intro">Leave your details and a Vynka advisor will get in touch.</p><form class="lead-form" id="form-access" data-kind="access" method="post" action="https://script.google.com/macros/s/AKfycbx0bkw_CHpXkLffOSdnRP150kn_k3EmbOcmDwOC_gWX8rYgR9dSlXoCNgOHJScerRaNeQ/exec" novalidate><input type="hidden" name="type" value="access"><div class="field"><label for="form-access-name">Full name</label><input id="form-access-name" name="name" type="text" autocomplete="name" aria-describedby="form-access-name-err" required aria-required="true"><span class="err" id="form-access-name-err" data-err="name"></span></div><div class="field"><label for="form-access-phone">Phone number</label><input id="form-access-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="form-access-phone-err form-access-phone-hint" required aria-required="true"><span class="hint" id="form-access-phone-hint">Indian mobile numbers need no country code. For other countries start with + and the country code</span><span class="err" id="form-access-phone-err" data-err="phone"></span></div><div class="field"><label for="form-access-email">Email</label><input id="form-access-email" name="email" type="email" inputmode="email" autocomplete="email" aria-describedby="form-access-email-err" required aria-required="true"><span class="err" id="form-access-email-err" data-err="email"></span></div><div class="hp" aria-hidden="true"><label for="form-access-website">Leave this field empty</label><input type="text" id="form-access-website" name="website" tabindex="-1" autocomplete="off"></div><p class="consent">By submitting, you agree that Vynka may contact you about your request by phone or email. Read our <a href="/privacy-policy/">Privacy Policy</a>.</p><p class="form-status" role="alert"></p><button type="submit" class="btn btn-primary btn-block">Request Access</button></form></div><div class="form-success" hidden><div class="success-check"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3 tabindex="-1">Request received</h3><p data-success-text style="margin-top:8px"></p><p class="success-alt">Prefer to talk now? <a class="text-link" href="tel:+919180573548" data-loc="form-success"><span>Call +91 91805 73548</span></a> or <a class="text-link" href="https://wa.me/919180573548?text=Hi%20Vynka%2C%20I%20would%20like%20to%20know%20more%20about%20AI%20calling%20for%20my%20business." target="_blank" rel="noopener" data-loc="form-success"><span>WhatsApp us</span><span class="sr-only"> (opens in a new tab)</span></a></p><button type="button" class="btn btn-ghost" data-close>Close</button></div></div></div>
+<script src="/assets/site.js?v=20261127" defer></script>
+<script src="/assets/motion.js?v=20261127" defer></script>
+<script src="/assets/mind.js?v=20261127" defer></script>
+<script src="/assets/player.js?v=20261127" defer></script>
 </body>
 </html>
