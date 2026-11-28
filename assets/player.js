@@ -18,7 +18,8 @@
   var playBtn = $('.rc-play'), wave = $('.rc-wave'), cur = $('.rc-cur'), speedBtn = $('.rc-speed'), msg = $('.rc-msg'), box = $('.rc-trbox');
   var skipBtns = [].slice.call(card.querySelectorAll('.rc-skip'));
   var titleEl = card.querySelector('.c-title span');
-  var excerpt = $('.rc-excerpt'), summary = $('.rc-summary'), fullTranscript = $('.rc-full');
+  var excerpt = $('.rc-excerpt'), fullTranscript = $('.rc-full');
+  var previewTools = $('.rc-preview-tools'), previewToggle = $('.rc-preview-toggle');
   if (!wave) { return; }
 
   function track(name, params) {
@@ -80,9 +81,12 @@
   var raf = 0;
   var inView = true;
   var hasStarted = false;
+  var previewIndex = Math.max(0, rows.findIndex(function (row) { return row.who === 'caller'; }));
+  var previewPaused = reduce;
+  var previewTimer = 0;
 
   function showTurns(index, active) {
-    if (!excerpt || !hasStarted || st.ended) { return; }
+    if (!excerpt || !rows.length) { return; }
     var fragment = doc.createDocumentFragment();
     for (var n = Math.max(0, index - 2); n <= Math.max(0, index); n++) {
       var row = rows[n], turn = doc.createElement('p');
@@ -96,6 +100,39 @@
     }
     excerpt.replaceChildren(fragment);
     excerpt.scrollTop = excerpt.scrollHeight;
+  }
+
+  // The silent preview only advances text. The audio element stays at its original position.
+  function schedulePreview() {
+    window.clearTimeout(previewTimer);
+    if (!rows.length || hasStarted || previewPaused || doc.hidden || !inView) { return; }
+    var row = rows[previewIndex];
+    var delay = clamp((row.e - row.t) * 1000, 2600, 8500);
+    previewTimer = window.setTimeout(function () {
+      previewIndex = (previewIndex + 1) % rows.length;
+      showTurns(previewIndex, previewIndex);
+      schedulePreview();
+    }, delay);
+  }
+  function takeOverPreview() {
+    if (hasStarted) { return; }
+    hasStarted = true;
+    window.clearTimeout(previewTimer);
+    if (previewTools) {
+      if (doc.activeElement === previewToggle && playBtn) { playBtn.focus({ preventScroll: true }); }
+      previewTools.hidden = true;
+    }
+    if (excerpt) { excerpt.setAttribute('aria-label', 'Current transcript lines'); }
+  }
+  if (previewTools && previewToggle && rows.length) {
+    previewTools.hidden = false;
+    previewToggle.textContent = previewPaused ? 'Start preview' : 'Pause preview';
+    previewToggle.addEventListener('click', function () {
+      previewPaused = !previewPaused;
+      previewToggle.textContent = previewPaused ? 'Resume preview' : 'Pause preview';
+      schedulePreview();
+    });
+    showTurns(previewIndex, previewIndex);
   }
 
   function setPos(t) {
@@ -130,7 +167,7 @@
     return ans;
   }
   function line(t) {
-    if (!rows.length) { return; }
+    if (!rows.length || !hasStarted) { return; }
     var i = lastStarted(t);
     var a = (i >= 0 && t <= rows[i].e + 0.35) ? i : -1;     // between two turns nothing is "now" and the last line becomes "past"
     var key = i + ':' + a;
@@ -205,8 +242,7 @@
     t = clamp(t, 0, d ? Math.max(0, d - 0.05) : t);
     userScrollAt = 0;
     st.ended = false;
-    if (summary) { summary.hidden = true; }
-    if (excerpt) { excerpt.hidden = false; }
+    takeOverPreview();
     if (audio.readyState >= 1) {
       try { audio.currentTime = t; pending = null; } catch (e) { pending = t; }
     } else {
@@ -255,11 +291,9 @@
   }
 
   audio.addEventListener('play', function () {
-    hasStarted = true;
+    takeOverPreview();
     st.ended = false;
     st.key = '';
-    if (summary) { summary.hidden = true; }
-    if (excerpt) { excerpt.hidden = false; excerpt.setAttribute('aria-label', 'Current transcript lines'); }
     setPos(curTime());
     setPlaying(true);
   });
@@ -276,13 +310,14 @@
     tracked = false;
     marks = { 25: false, 50: false, 75: false };
     setPlaying(false);
-    if (excerpt) { excerpt.hidden = true; }
-    if (summary) { summary.hidden = false; }
     st.lastT = 0;
   });
   // with <source> children the error is raised on the source, which does not bubble, so listen while it travels down
   audio.addEventListener('error', fail, true);
-  doc.addEventListener('visibilitychange', function () { if (!doc.hidden && st.playing) { loop(); } });
+  doc.addEventListener('visibilitychange', function () {
+    schedulePreview();
+    if (!doc.hidden && st.playing) { loop(); }
+  });
   if ('IntersectionObserver' in window) {
     var seen = [];
     var io = new IntersectionObserver(function (entries) {
@@ -292,6 +327,7 @@
         if (!e.isIntersecting && k >= 0) { seen.splice(k, 1); }
       });
       inView = seen.length > 0;
+      schedulePreview();
       if (inView && st.playing) { loop(); }
     });
     inView = false;
@@ -399,4 +435,5 @@
   }
 
   setPos(0);
+  schedulePreview();
 })();
