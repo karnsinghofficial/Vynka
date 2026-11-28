@@ -1,5 +1,5 @@
 /* Vynka AI call player
-   Plays the recorded call from two places that share one <audio>: the pill under the hero buttons and the player card further down.
+   The hero pill and the card controls share one audio element and one timestamped transcript.
    Nothing here is needed to hear the call. Without this script the card shows the browser's own audio controls, the transcript is plain
    text and the pill is a link to the card. The audio is not fetched until someone presses play or jumps to a point in it.
    Analytics events carry no personal data: call_recording_play, call_recording_progress (25, 50, 75), call_recording_complete and call_recording_error. */
@@ -18,6 +18,7 @@
   var playBtn = $('.rc-play'), wave = $('.rc-wave'), cur = $('.rc-cur'), speedBtn = $('.rc-speed'), msg = $('.rc-msg'), box = $('.rc-trbox');
   var skipBtns = [].slice.call(card.querySelectorAll('.rc-skip'));
   var titleEl = card.querySelector('.c-title span');
+  var excerpt = $('.rc-excerpt'), summary = $('.rc-summary'), fullTranscript = $('.rc-full');
   if (!wave) { return; }
 
   function track(name, params) {
@@ -30,7 +31,7 @@
   function totalText() { return mmss(Math.round(dur())); }
 
   /* ------------------------------------------------------------------ the controls start hidden: the script reveals them and retires the plain audio element */
-  [].forEach.call(card.querySelectorAll('[hidden]'), function (el) { el.hidden = false; });
+  [].forEach.call(card.querySelectorAll('.rc-player [hidden]'), function (el) { el.hidden = false; });
   audio.removeAttribute('controls');
   audio.controls = false;
   audio.hidden = true;
@@ -78,6 +79,24 @@
   var userScrollAt = 0;          // when the visitor last scrolled the transcript themselves
   var raf = 0;
   var inView = true;
+  var hasStarted = false;
+
+  function showTurns(index, active) {
+    if (!excerpt || !hasStarted || st.ended) { return; }
+    var fragment = doc.createDocumentFragment();
+    for (var n = Math.max(0, index - 2); n <= Math.max(0, index); n++) {
+      var row = rows[n], turn = doc.createElement('p');
+      turn.className = 'rc-turn ' + row.who;
+      if (n === active) { turn.classList.add('current'); }
+      var speaker = doc.createElement('strong');
+      speaker.textContent = row.el.querySelector('.who').textContent;
+      turn.appendChild(speaker);
+      turn.appendChild(row.el.querySelector('.say').cloneNode(true));
+      fragment.appendChild(turn);
+    }
+    excerpt.replaceChildren(fragment);
+    excerpt.scrollTop = excerpt.scrollHeight;
+  }
 
   function setPos(t) {
     var d = dur(), p = d ? clamp(t / d, 0, 1) : 0;
@@ -87,14 +106,14 @@
       card.style.setProperty('--p', v);
       for (var i = 0; i < pills.length; i++) { pills[i].el.style.setProperty('--p', v); }
     }
-    var sec = Math.floor(t);
+    var sec = st.ended ? Math.round(d) : Math.floor(t);
     if (sec !== st.sec) {
       st.sec = sec;
-      if (cur) { cur.textContent = mmss(t); }
+      if (cur) { cur.textContent = mmss(sec); }
       wave.setAttribute('aria-valuenow', String(sec));
-      wave.setAttribute('aria-valuetext', mmss(t) + ' of ' + totalText());
+      wave.setAttribute('aria-valuetext', mmss(sec) + ' of ' + totalText());
       for (var j = 0; j < pills.length; j++) {
-        if (pills[j].sub) { pills[j].sub.textContent = (t >= 1 || st.playing) ? mmss(t) + ' / ' + totalText() : pills[j].idle; }
+        if (pills[j].sub) { pills[j].sub.textContent = (t >= 1 || st.playing) ? mmss(sec) + ' / ' + totalText() : pills[j].idle; }
       }
       card.classList.toggle('started', t >= 0.2);
       for (var m = 0; m < pills.length; m++) { pills[m].el.classList.toggle('started', t >= 0.2); }
@@ -117,6 +136,7 @@
     var key = i + ':' + a;
     if (key === st.key) { return; }
     st.key = key;
+    showTurns(i, a);
     for (var k = 0; k < rows.length; k++) {
       var el = rows[k].el;
       if (k === a) { el.classList.add('on'); el.setAttribute('aria-current', 'true'); } else { el.classList.remove('on'); el.removeAttribute('aria-current'); }
@@ -127,7 +147,7 @@
   }
   /* keep the line being spoken in view inside the transcript box, never moving the page, and leave it alone while the visitor scrolls it themselves */
   function follow(el) {
-    if (!box || Date.now() - userScrollAt < 4000) { return; }
+    if (!box || (fullTranscript && !fullTranscript.open) || Date.now() - userScrollAt < 4000) { return; }
     var top = clamp(el.offsetTop - (box.clientHeight - el.offsetHeight) / 2, 0, Math.max(0, box.scrollHeight - box.clientHeight));
     if (Math.abs(box.scrollTop - top) < 4) { return; }
     if (box.scrollTo) { box.scrollTo({ top: top, behavior: reduce ? 'auto' : 'smooth' }); } else { box.scrollTop = top; }
@@ -138,13 +158,20 @@
       if (/^(Arrow|Page|Home$|End$)/.test(e.key)) { userScrollAt = Date.now(); }
     });
   }
+  if (fullTranscript) {
+    fullTranscript.addEventListener('toggle', function () {
+      if (!fullTranscript.open || !hasStarted) { return; }
+      var index = lastStarted(curTime());
+      if (index >= 0) { userScrollAt = 0; follow(rows[index].el); }
+    });
+  }
 
   /* ------------------------------------------------------------------ play, pause, jump */
   function setPlaying(on) {
     st.playing = on;
     card.classList.toggle('is-playing', on);
     root.classList.toggle('rec-on', on);
-    if (playBtn) { playBtn.setAttribute('aria-label', on ? 'Pause the recorded call' : 'Play the recorded call'); }
+    if (playBtn) { playBtn.setAttribute('aria-label', on ? 'Pause the recorded call' : st.ended ? 'Replay the recorded call' : 'Play the recorded call'); }
     pills.forEach(function (o) { o.el.classList.toggle('is-playing', on); o.el.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     if (on) { loop(); } else { setPos(curTime()); }
   }
@@ -178,6 +205,8 @@
     t = clamp(t, 0, d ? Math.max(0, d - 0.05) : t);
     userScrollAt = 0;
     st.ended = false;
+    if (summary) { summary.hidden = true; }
+    if (excerpt) { excerpt.hidden = false; }
     if (audio.readyState >= 1) {
       try { audio.currentTime = t; pending = null; } catch (e) { pending = t; }
     } else {
@@ -225,7 +254,15 @@
     st.lastT = t;
   }
 
-  audio.addEventListener('play', function () { setPlaying(true); });
+  audio.addEventListener('play', function () {
+    hasStarted = true;
+    st.ended = false;
+    st.key = '';
+    if (summary) { summary.hidden = true; }
+    if (excerpt) { excerpt.hidden = false; excerpt.setAttribute('aria-label', 'Current transcript lines'); }
+    setPos(curTime());
+    setPlaying(true);
+  });
   audio.addEventListener('playing', function () { waiting(false); });
   audio.addEventListener('pause', function () { if (!audio.ended) { setPlaying(false); } waiting(false); });
   audio.addEventListener('waiting', function () { if (st.playing) { waiting(true); } });
@@ -239,10 +276,9 @@
     tracked = false;
     marks = { 25: false, 50: false, 75: false };
     setPlaying(false);
-    try { audio.currentTime = 0; } catch (e) { /* ignore */ }
+    if (excerpt) { excerpt.hidden = true; }
+    if (summary) { summary.hidden = false; }
     st.lastT = 0;
-    setPos(0);
-    if (box) { userScrollAt = 0; box.scrollTop = 0; }
   });
   // with <source> children the error is raised on the source, which does not bubble, so listen while it travels down
   audio.addEventListener('error', fail, true);
