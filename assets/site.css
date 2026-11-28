@@ -13,13 +13,21 @@
   min-width: 0; max-height: 100%; overflow: auto; scrollbar-width: thin;
   overscroll-behavior: contain; overflow-anchor: none;
 }
+.rc-stage:has(.rc-preview-tools:not([hidden])) { grid-template-rows: auto minmax(0,1fr); }
+.rc-preview-tools:not([hidden]) { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: .8rem; }
+.rc-preview-toggle { padding: 3px 0 3px 8px; color: var(--caller-ink); background: none; border: 0; font: inherit; cursor: pointer; }
+.rc-preview-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .rc-turn { display: grid; grid-template-columns: 3.3em minmax(0,1fr); gap: 8px; margin: 0; padding: 4px 0; color: var(--muted); font-size: .92rem; line-height: 1.45; }
 .rc-turn strong { color: var(--agent-ink); font-size: .85rem; }
 .rc-turn.caller strong { color: var(--caller-ink); }
 .rc-turn.current { color: #fff; font-weight: 600; }
-.rc-summary h2 { font: 600 1rem/1.4 var(--sans); color: var(--text); margin: 0 0 8px; }
-.rc-summary ul { display: grid; gap: 3px; margin: 0; padding-left: 1.2em; font-size: .92rem; color: var(--text); }
-.rc-summary li::marker { color: var(--agent-ink); }
+.rc-summary { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.rc-summary h2 { font: 600 .9rem/1.4 var(--sans); color: var(--muted); margin: 0 0 8px; }
+.rc-summary ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.rc-summary li { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 9px; border-radius: 1rem; background: rgba(0, 179, 205, .15); color: var(--text); font-size: .82rem; font-weight: 600; line-height: 1.35; }
+.rc-summary li::before { content: ''; width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--caller-ink); }
+.rc-summary li:nth-child(n+4) { background: rgba(81, 204, 167, .13); }
+.rc-summary li:nth-child(n+4)::before { background: var(--agent-ink); }
 .hero-recording .rc-player { display: none; }
 .hero-recording.rc-live .rc-player { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 6px 14px; margin-top: 12px; }
 .hero-recording .rc-play { width: 44px; height: 44px; }
