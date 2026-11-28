@@ -1,7 +1,7 @@
 {
-  "name": "Vynka",
-  "short_name": "Vynka",
-  "description": "Vynka builds AI voice-calling software for business inbound and outbound call workflows.",
+  "name": "Vynka AI",
+  "short_name": "Vynka AI",
+  "description": "Vynka AI builds AI voice-calling software for business inbound and outbound call workflows.",
   "start_url": "/",
   "scope": "/",
   "display": "browser",

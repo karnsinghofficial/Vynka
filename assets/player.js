@@ -1,4 +1,4 @@
-/* Vynka call player
+/* Vynka AI call player
    Plays the recorded call from two places that share one <audio>: the pill under the hero buttons and the player card further down.
    Nothing here is needed to hear the call. Without this script the card shows the browser's own audio controls, the transcript is plain
    text and the pill is a link to the card. The audio is not fetched until someone presses play or jumps to a point in it.
@@ -353,7 +353,7 @@
   if ('mediaSession' in navigator && window.MediaMetadata) {
     try {
       var ms = navigator.mediaSession;
-      ms.metadata = new window.MediaMetadata({ title: titleEl ? titleEl.textContent : 'Recorded AI call', artist: 'Vynka AI assistant', album: 'Vynka' });
+      ms.metadata = new window.MediaMetadata({ title: titleEl ? titleEl.textContent : 'Recorded AI call', artist: 'Vynka AI assistant', album: 'Vynka AI' });
       ms.setActionHandler('play', function () { play('media-key'); });
       ms.setActionHandler('pause', pause);
       ms.setActionHandler('seekbackward', function () { seek(curTime() - 10); });
