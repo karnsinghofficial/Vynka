@@ -53,3 +53,5 @@
   .rc-full .rl { grid-template-columns: 3em minmax(0,1fr); }
   .rc-full .rl .say { grid-column: 1 / -1; }
 }
+
+#progress { display: none; }
